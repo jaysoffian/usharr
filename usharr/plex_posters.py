@@ -163,11 +163,12 @@ class Server:
         return resp.container.metadata[0].thumb
 
     async def poster(self, thumb: str) -> bytes | None:
-        """The current poster's bytes, or None when Plex no longer serves it."""
+        """The current poster's bytes, or None when Plex holds no copy of it."""
         r = await http.client().get(
             f"{self.url}{thumb}", headers=self.headers, timeout=60.0
         )
-        if r.status_code == 404:
+        # A 302 leads to a thumbnail-sized rendition of a poster Plex never stored.
+        if r.status_code in (302, 404):
             return None
         if r.status_code != 200:
             msg = f"GET {thumb} → {r.status_code}"

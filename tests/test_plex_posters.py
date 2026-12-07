@@ -327,12 +327,14 @@ def test_marked_poster_without_a_row_refills_the_row(
     assert rows == UNCHANGED
 
 
+@pytest.mark.parametrize("status", [302, 404])
 def test_missing_poster_is_stamped_from_the_first_candidate(
+    status: int,
     fake_plex: FakePlex,
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
 ):
-    fake_plex.add("1", 404)
+    fake_plex.add("1", status)
     fake_plex.add_candidate(
         "1", UPLOAD_PATH, poster_bytes(), candidate_key="upload://posters/0123abcd"
     )
