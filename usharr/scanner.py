@@ -4,6 +4,7 @@ import asyncio
 import contextlib
 import logging
 import time
+from collections import defaultdict
 from collections.abc import Iterable
 from pathlib import Path
 from typing import NamedTuple
@@ -78,6 +79,23 @@ def find_video_files(roots: Iterable[str]) -> list[VideoEntry]:
         )
         found.extend(entries)
     return found
+
+
+def match_renames(
+    recorded: dict[str, tuple[int, int]], videos: Iterable[VideoEntry]
+) -> dict[str, str]:
+    """Pair each recorded path that left the disk with a new path of the same
+    size and mtime, as {old: new}."""
+    present = {str(v.path): (v.size_bytes, v.mtime_ns) for v in videos}
+    gone: defaultdict[tuple[int, int], list[str]] = defaultdict(list)
+    for path in sorted(recorded.keys() - present.keys()):
+        gone[recorded[path]].append(path)
+    renames: dict[str, str] = {}
+    for path in sorted(present.keys() - recorded.keys()):
+        candidates = gone.get(present[path])
+        if candidates:
+            renames[candidates.pop(0)] = path
+    return renames
 
 
 class ScanRequest(NamedTuple):
@@ -177,11 +195,17 @@ class Scanner:
         start = time.monotonic()
 
         videos = await asyncio.to_thread(find_video_files, get_config().all_paths)
+        recorded = await queries.video_file_stats()
+
+        # A renamed or moved file keeps its rows, so it isn't probed again.
+        renames = match_renames(recorded, videos)
+        await queries.rename_video_files(renames)
+        for old, new in renames.items():
+            recorded[new] = recorded.pop(old)
         await queries.delete_orphans(v.path for v in videos)
 
         # Preload the per-file read side in one query each, so an unchanged
         # file costs no round trip at all.
-        recorded = await queries.video_file_stats()
         mediainfo_paths = await queries.mediainfo_paths()
         aspect_ratio_paths = await queries.aspect_ratio_paths()
         sidecars_by_video = await queries.subtitle_files_by_video()

@@ -138,6 +138,20 @@ async def video_file_stats() -> dict[str, tuple[int, int]]:
     return {v.path: (v.size_bytes, v.mtime_ns) for v in await VideoFile.objects.all()}
 
 
+async def rename_video_files(renames: dict[str, str]) -> None:
+    """Move video_file rows from each old path to its new one. FK cascade
+    carries the probe rows along; sidecar and Plex/Radarr rows are dropped
+    for the scan and sync to rebuild from the new path."""
+    if not renames:
+        return
+    async with transaction.atomic():
+        for model in (SubtitleFile, PlexItem, Movie):
+            await chunked_delete(model, "video_path", list(renames))
+        for old, new in renames.items():
+            await VideoFile.objects.filter(path=old).update(path=new)
+    logger.info("Renamed %d row(s) in DB", len(renames))
+
+
 async def delete_orphans(present: Iterable[Path | str]) -> None:
     """Delete video_file rows whose path is not in ``present`` (FK cascade reaps
     the dependent mediainfo/aspect_ratio/track rows)."""
