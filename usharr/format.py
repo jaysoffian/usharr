@@ -56,7 +56,8 @@ def format_video(
 # 1% tolerance via blur so encoders that shave a few rows (e.g. 1916x1076
 # WEB-DL) still land in the right bucket. Order matters: PAL 776x592 must
 # be checked before 960x544, etc. Ported from tinyMediaManager's
-# MediaFileHelper.getVideoFormat (itself an XBMC/Kodi port).
+# MediaFileHelper.getVideoFormat (itself an XBMC/Kodi port), with PAL
+# buckets labeled 576p to match Radarr.
 RESOLUTION_LADDER: tuple[tuple[int, int, str], ...] = (
     (128, 96, "SD"),
     (160, 120, "SD"),
@@ -72,10 +73,10 @@ RESOLUTION_LADDER: tuple[tuple[int, int, str], ...] = (
     (720, 480, "480p"),
     (800, 480, "480p"),
     (853, 480, "480p"),
-    (776, 592, "480p"),  # 720x576 PAL (handbrake up to 776x592)
+    (776, 592, "576p"),  # 720x576 PAL (handbrake up to 776x592)
     (960, 544, "480p"),  # PSVita 540p
     (912, 384, "480p"),  # cropped 540p
-    (1024, 576, "480p"),
+    (1024, 576, "576p"),
     (1332, 720, "720p"),  # 1.85:1 upper bound
     (1998, 1080, "1080p"),  # 1.85:1 upper bound
     (2664, 1440, "1440p"),  # 1.85:1 upper bound
