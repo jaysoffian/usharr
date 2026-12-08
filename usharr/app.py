@@ -268,6 +268,12 @@ async def extra_paths(path: str) -> list[str]:
     return [p for p in await queries.paths_under(parent_prefix) if queries.is_extra(p)]
 
 
+async def can_edit_source(video_path: str) -> bool:
+    directory = Path(video_path).parent
+    # The trailing /. also requires the parent to resolve to a directory.
+    return await asyncio.to_thread(os.access, f"{directory}/.", os.W_OK | os.X_OK)
+
+
 async def gather_extras(path: str) -> list[dict]:
     extras: list[dict] = []
     for ep in await extra_paths(path):
@@ -278,6 +284,7 @@ async def gather_extras(path: str) -> list[dict]:
             {
                 "mf": pm.mf,
                 "file_path": views.display_path(ep, get_config().library),
+                "can_edit_source": await can_edit_source(ep),
                 "mi": pm.mediainfo,
                 "ar": pm.aspect_ratio,
                 "audio": pm.audio,
@@ -337,6 +344,7 @@ async def item_detail(request: Request, path: str) -> HTMLResponse:
         {
             "mf": mf,
             "file_path": views.display_path(path, config.library),
+            "can_edit_source": await can_edit_source(path),
             "mi": mi,
             "ar": ar,
             "audio": audio_rows,

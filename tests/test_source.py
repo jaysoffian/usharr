@@ -341,11 +341,15 @@ def test_detail_page_renders_sources(tmp_path: Path, monkeypatch: pytest.MonkeyP
     hostile = root / "Hostile (2002)" / "Hostile (2002).mkv"
     extra = root / "Hostile (2002)" / "Extras" / "Making Of.mkv"
     bare = root / "Bare (2003)" / "Bare (2003).mkv"
+    offline = root / "Offline (2004)" / "Offline (2004).mkv"
+    for video in (linked, hostile, bare):
+        video.parent.mkdir(parents=True)
     sources = {
         linked: "https://archive.org/details/x?a=1&b=2",
         hostile: HOSTILE,
         extra: 'javascript:alert("extra")',
         bare: None,
+        offline: None,
     }
     client = TestClient(web.app)
 
@@ -354,10 +358,10 @@ def test_detail_page_renders_sources(tmp_path: Path, monkeypatch: pytest.MonkeyP
         try:
             for video, source in sources.items():
                 await VideoFile.objects.create(
-                    path=str(video), size_bytes=1, mtime_ns=1, source=source
+                    path=str(video), size_bytes=1_500_000_000, mtime_ns=1, source=source
                 )
             out: dict[Path, str] = {}
-            for video in (linked, hostile, bare):
+            for video in (linked, hostile, bare, offline):
                 response = await asyncio.to_thread(
                     client.get, "/item", params={"path": str(video)}
                 )
@@ -372,22 +376,24 @@ def test_detail_page_renders_sources(tmp_path: Path, monkeypatch: pytest.MonkeyP
     finally:
         web.libraries.cache_clear()
 
-    def pencil_targets(page: str) -> list[str]:
-        return re.findall(r'class="source-edit"[^>]* data-url="([^"]*)"', page)
+    def edit_targets(page: str) -> list[str]:
+        return re.findall(r'class="source-edit subtle"[^>]* data-url="([^"]*)"', page)
 
     def api_url(video: Path) -> str:
         return "/api/source" + quote(str(video), safe="/")
 
     page = html[linked]
     assert (
-        '<code class="path"><span>Linked (2001)/</span><span>Linked (2001).mkv</span></code>'
+        '<div class="path"><code>Linked (2001)/</code><span><code>Linked (2001).mkv</code> '
+        '<span class="subtle file-size">(1.5 GB)</span></span></div>'
     ) in page
     assert (
         '<a href="https://archive.org/details/x?a=1&amp;b=2" target="_blank"'
         ' rel="noopener noreferrer">archive.org/details/x?a=1&amp;b=2</a>'
     ) in page
     assert 'data-source="https://archive.org/details/x?a=1&amp;b=2"' in page
-    assert pencil_targets(page) == [api_url(linked)]
+    assert 'aria-label="Edit source" title="Edit source"' in page
+    assert edit_targets(page) == [api_url(linked)]
 
     page = html[hostile]
     escaped = "&lt;script&gt;alert(&#34;x&#34;)&lt;/script&gt; &#39;quoted&#39;"
@@ -395,12 +401,17 @@ def test_detail_page_renders_sources(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert f'data-source="{escaped}"' in page
     assert "<script>alert(" not in page
     assert "<code>javascript:alert(&#34;extra&#34;)</code>" in page
-    assert 'data-source="javascript:alert(&#34;extra&#34;)"' in page
+    assert 'data-source="javascript:alert(&#34;extra&#34;)"' not in page
     assert not re.search(r"href=[\"']?\s*javascript", page, re.IGNORECASE)
-    assert pencil_targets(page) == [api_url(hostile), api_url(extra)]
+    assert edit_targets(page) == [api_url(hostile)]
     assert page.count('id="source-dialog"') == 1
 
     page = html[bare]
-    assert re.search(r">From</button></th>\s*<td></td>", page)
+    assert "<i>No source</i>" in page
+    assert 'aria-label="Edit source" title="Edit source"' in page
     assert 'data-source=""' in page
-    assert pencil_targets(page) == [api_url(bare)]
+    assert edit_targets(page) == [api_url(bare)]
+
+    page = html[offline]
+    assert "No source" not in page
+    assert edit_targets(page) == []

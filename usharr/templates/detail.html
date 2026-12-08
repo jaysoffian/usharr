@@ -124,14 +124,25 @@
 {% endif %}
 {% endmacro %}
 
-{% macro provenance(mf, file_path) %}
-<table class="kv provenance">
-  <tr><th scope="row">Path</th><td><code class="path">{% set folder, slash, name = file_path.rpartition('/') %}{% if slash %}<span>{{ folder }}/</span>{% endif %}<span>{{ name }}</span></code></td></tr>
-  <tr>
-    <th scope="row"><button type="button" class="source-edit" aria-label="From (edit source)" data-url="/api/source{{ mf.path|pathencode }}" data-source="{{ mf.source or '' }}">From</button></th>
-    <td>{% if mf.source and is_http_url(mf.source) %}<a href="{{ mf.source }}" target="_blank" rel="noopener noreferrer">{{ url_without_scheme(mf.source) }}</a>{% elif mf.source %}<code>{{ mf.source }}</code>{% endif %}</td>
-  </tr>
-</table>
+{% macro provenance(mf, file_path, editable) %}
+<div class="provenance">
+  <div class="path">{% set folder, slash, name = file_path.rpartition('/') %}{% if slash %}<code>{{ folder }}/</code>{% endif %}<span><code>{{ name }}</code> <span class="subtle file-size">({{ mf.size_bytes|filesizeformat|replace('kB', 'KB') }})</span></span></div>
+  {% if mf.source or editable %}
+  <div>
+    {% if mf.source and is_http_url(mf.source) %}<a href="{{ mf.source }}" target="_blank" rel="noopener noreferrer">{{ url_without_scheme(mf.source) }}</a>{% elif mf.source %}<code>{{ mf.source }}</code>{% else %}<i>No source</i>{% endif %}
+    {% if editable %}
+    <button type="button" class="source-edit subtle" aria-label="Edit source" title="Edit source" data-url="/api/source{{ mf.path|pathencode }}" data-source="{{ mf.source or '' }}">
+      <!-- Pencil Line by Lucide Contributors, ISC license: https://lucide.dev/license -->
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 21h8"/>
+        <path d="m15 5 4 4"/>
+        <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>
+      </svg>
+    </button>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
 {% endmacro %}
 
 {% macro nav_link(path, label) -%}
@@ -189,7 +200,7 @@
       </ul>
     </div>
   </div>
-  {{ provenance(mf, file_path) }}
+  {{ provenance(mf, file_path, can_edit_source) }}
 </header>
 
 {{ item_grid(mf, mi, ar, audio, subtitle, sub_exts, aspect_set, duration_str) }}
@@ -198,7 +209,7 @@
 <hr class="extra-sep">
 <header class="extra-head">
   <h2>{{ e.display_title }}{% if e.edition %} <span class="edition">{{ e.edition }}</span>{% endif %}{% if e.year %} <span class="year">({{ e.year }})</span>{% endif %}</h2>
-  {{ provenance(e.mf, e.file_path) }}
+  {{ provenance(e.mf, e.file_path, e.can_edit_source) }}
 </header>
 {{ item_grid(e.mf, e.mi, e.ar, e.audio, e.subtitle, e.sub_exts, e.aspect_set, e.duration_str, 'h3') }}
 {% endfor %}
