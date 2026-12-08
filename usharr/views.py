@@ -8,7 +8,6 @@ the show/season header rows ``group_tv_rows`` inserts. The template branches on
 display columns.
 """
 
-from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,6 +28,7 @@ class ShowHeader:
     plex_year: int | None
     season_count: int = 0
     episode_count: int = 0
+    size_bytes: int = 0
     kind: str = "show"
 
 
@@ -37,6 +37,8 @@ class SeasonHeader:
     display_title: str
     show_title: str
     season_number: int
+    episode_count: int = 0
+    size_bytes: int = 0
     kind: str = "season"
 
 
@@ -139,43 +141,33 @@ def group_tv_rows(episode_rows: list[queries.LibraryRow]) -> list[GridRow]:
     (mixed-in movies) pass through untouched.
     """
     out: list[GridRow] = []
-    current_show: str | None = None
-    current_season: int | None = None
-    show_headers: dict[str, ShowHeader] = {}
-    show_seasons: dict[str, set] = {}
-    show_ep_count: Counter[str] = Counter()
+    show_header: ShowHeader | None = None
+    season_header: SeasonHeader | None = None
     for r in episode_rows:
-        if r.kind != "episode":
-            out.append(r)
-            continue
         show = r.plex_show_title
         season = r.plex_season_number
-        if show and show != current_show:
-            current_show = show
-            current_season = None
-            header = ShowHeader(
+        if not show or season is None:
+            out.append(r)
+            continue
+        if show_header is None or show != show_header.show_title:
+            show_header = ShowHeader(
                 display_title=show, show_title=show, plex_year=grid_year(r)
             )
-            out.append(header)
-            show_headers[show] = header
-            show_seasons[show] = set()
-        if show and season != current_season:
-            current_season = season
-            label = "Specials" if season in (None, 0) else f"Season {season}"
-            out.append(
-                SeasonHeader(
-                    display_title=label,
-                    show_title=show,
-                    season_number=season if season is not None else 0,
-                )
+            out.append(show_header)
+            season_header = None
+        if season_header is None or season != season_header.season_number:
+            season_header = SeasonHeader(
+                display_title="Specials" if season == 0 else f"Season {season}",
+                show_title=show,
+                season_number=season,
             )
-            show_seasons[show].add(season)
+            out.append(season_header)
+            show_header.season_count += 1
+        show_header.episode_count += 1
+        show_header.size_bytes += r.video.size_bytes
+        season_header.episode_count += 1
+        season_header.size_bytes += r.video.size_bytes
         out.append(r)
-        if show:
-            show_ep_count[show] += 1
-    for show, header in show_headers.items():
-        header.season_count = len(show_seasons[show])
-        header.episode_count = show_ep_count[show]
     return out
 
 

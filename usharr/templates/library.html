@@ -26,11 +26,11 @@
   {% set L = jump_letters[loop.index0] %}
   {% if r.kind == "show" %}
   <tr class="show-header" data-show-title="{{ r.show_title }}"{% if L %} id="jump-{{ L }}"{% endif %}>
-    <td class="title show-title" colspan="7"><button type="button" class="row-toggle" aria-expanded="true">{{ r.display_title }}{% if r.season_count and r.episode_count %}<span class="show-counts"> · {{ r.season_count }} season{{ 's' if r.season_count != 1 else '' }} · {{ r.episode_count }} episode{{ 's' if r.episode_count != 1 else '' }}</span>{% endif %}</button></td>
+    <td class="title show-title" colspan="7"><button type="button" class="row-toggle" aria-expanded="true">{{ r.display_title }}<span class="show-counts"> · {{ r.season_count }} season{{ 's' if r.season_count != 1 else '' }} · {{ r.episode_count }} episode{{ 's' if r.episode_count != 1 else '' }} ({{ r.size_bytes|filesizeformat|replace('kB', 'KB') }})</span></button></td>
   </tr>
   {% elif r.kind == "season" %}
   <tr class="season-header" data-show-title="{{ r.show_title }}" data-season-num="{{ r.season_number }}">
-    <td class="title season-title" colspan="7"><button type="button" class="row-toggle" aria-expanded="true">{{ r.display_title }}</button></td>
+    <td class="title season-title" colspan="7"><button type="button" class="row-toggle" aria-expanded="true">{{ r.display_title }}<span class="show-counts"> · {{ r.episode_count }} episode{{ 's' if r.episode_count != 1 else '' }} ({{ r.size_bytes|filesizeformat|replace('kB', 'KB') }})</span></button></td>
   </tr>
   {% else %}
   {% set sc = sub_chip(r) %}
