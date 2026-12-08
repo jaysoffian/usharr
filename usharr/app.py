@@ -121,6 +121,8 @@ jinja_globals["audio_lang"] = views.audio_lang
 jinja_globals["audio_title"] = views.audio_title
 jinja_globals["audio_details"] = views.audio_details
 jinja_globals["sub_lang"] = views.sub_lang
+jinja_globals["is_http_url"] = fmt.is_http_url
+jinja_globals["url_without_scheme"] = fmt.url_without_scheme
 templates.env.filters["dash"] = views.dash
 
 
@@ -275,6 +277,7 @@ async def gather_extras(path: str) -> list[dict]:
         extras.append(
             {
                 "mf": pm.mf,
+                "file_path": views.display_path(ep, get_config().library),
                 "mi": pm.mediainfo,
                 "ar": pm.aspect_ratio,
                 "audio": pm.audio,
@@ -333,6 +336,7 @@ async def item_detail(request: Request, path: str) -> HTMLResponse:
         "detail.html",
         {
             "mf": mf,
+            "file_path": views.display_path(path, config.library),
             "mi": mi,
             "ar": ar,
             "audio": audio_rows,

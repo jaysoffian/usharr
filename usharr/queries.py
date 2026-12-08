@@ -138,6 +138,16 @@ async def video_file_stats() -> dict[str, tuple[int, int]]:
     return {v.path: (v.size_bytes, v.mtime_ns) for v in await VideoFile.objects.all()}
 
 
+async def video_file_sources() -> dict[str, str | None]:
+    """Every video_file row as {path: source}."""
+    rows = await VideoFile.objects.values_list("path", "source").all()
+    return dict(cast(list[tuple[str, str | None]], rows))
+
+
+async def set_video_file_source(path: Path | str, source: str | None) -> None:
+    await VideoFile.objects.filter(path=str(path)).update(source=source)
+
+
 async def rename_video_files(renames: dict[str, str]) -> None:
     """Move video_file rows from each old path to its new one. FK cascade
     carries the probe rows along; sidecar and Plex/Radarr rows are dropped

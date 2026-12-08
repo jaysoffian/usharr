@@ -10,6 +10,7 @@ display columns.
 
 from collections import Counter
 from dataclasses import dataclass
+from pathlib import Path
 
 from usharr import aspect_ratio, models, queries
 from usharr import format as fmt
@@ -340,6 +341,21 @@ def find_next_show_path(ordered: list[queries.LibraryRow], i: int) -> str | None
 
 def dash(v: object) -> object:
     return v if v not in (None, "") else "—"
+
+
+def display_path(path: str, library: dict[str, list[str]]) -> str:
+    """``path`` as the detail page shows it, relative to its library root."""
+    holding = [
+        (Path(root), len(roots) > 1)
+        for roots in library.values()
+        for root in roots
+        if Path(path).is_relative_to(root)
+    ]
+    if not holding:
+        return path
+    root_path, named = max(holding, key=lambda held: len(held[0].parts))
+    relative = Path(path).relative_to(root_path)
+    return str(root_path.name / relative if named else relative)
 
 
 def color(ar: models.AspectRatio | None) -> str:

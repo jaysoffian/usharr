@@ -33,6 +33,8 @@ class VideoFile(Model):
     path: str = Field(db_pk=True, db_type="TEXT")
     size_bytes: int
     mtime_ns: int
+    # Text of the ``.src`` file beside the video; NULL when absent or empty.
+    source: str | None = Field(default=None, db_type="TEXT")
 
     class Meta:
         is_table = True

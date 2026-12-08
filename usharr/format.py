@@ -4,6 +4,7 @@ import os
 import re
 from collections.abc import Sequence
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from usharr import models
 from usharr.langs import to_english_name
@@ -435,6 +436,21 @@ def format_display_title(
     stem = EDITION_RE.sub("", stem)
     stem = YEAR_RE.sub("", stem)
     return " ".join(stem.split()).strip(" -_.")
+
+
+def is_http_url(text: str) -> bool:
+    """True when the whole of ``text`` is an http(s) URL with a host."""
+    if " " in text or not text.isprintable():
+        return False
+    try:
+        parts = urlsplit(text)
+    except ValueError:
+        return False
+    return parts.scheme.lower() in ("http", "https") and bool(parts.netloc)
+
+
+def url_without_scheme(url: str) -> str:
+    return url.partition("://")[2]
 
 
 def plex_deeplink(

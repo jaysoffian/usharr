@@ -2,17 +2,24 @@
 
 import asyncio
 import json
+import unicodedata
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Annotated, Any, overload
 
-from fastapi import APIRouter, File, HTTPException, Response
+from fastapi import APIRouter, Body, File, HTTPException, Response
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import (
+    BaseModel,
+    Field,
+    StringConstraints,
+    ValidationError,
+    field_validator,
+)
 
 from usharr import aspect_ratio, models, plex, probers, queries
 from usharr.config import get_config
-from usharr.scanner import ScanRequest, scanner
+from usharr.scanner import SOURCE_SUFFIX, ScanRequest, scanner
 
 api = APIRouter(prefix="/api")
 
@@ -229,6 +236,37 @@ async def lookup_path(file_path: str) -> Path:
     if await queries.get(path) is None:
         raise HTTPException(status_code=404, detail=f"no record for {path}")
     return path
+
+
+class SourceUpdate(BaseModel):
+    text: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
+
+    @field_validator("text")
+    @classmethod
+    def single_line(cls, text: str) -> str:
+        if any(unicodedata.category(char) in ("Cc", "Zl", "Zp") for char in text):
+            raise ValueError("control characters are not allowed")
+        return text
+
+
+def write_source(path: Path, text: str) -> None:
+    """Replace the source file's text, or remove the file when ``text`` is empty."""
+    if not text:
+        path.unlink(missing_ok=True)
+        return
+    temporary = path.with_name(f".{path.name}.tmp")
+    try:
+        temporary.write_text(text + "\n", encoding="utf-8")
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+@api.put("/source/{file_path:path}", status_code=204)
+async def put_source(file_path: str, update: Annotated[SourceUpdate, Body()]) -> None:
+    path = await lookup_path(file_path)
+    await asyncio.to_thread(write_source, path.with_suffix(SOURCE_SUFFIX), update.text)
+    await queries.set_video_file_source(path, update.text or None)
 
 
 @api.post("/task/scan")

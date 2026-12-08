@@ -30,14 +30,30 @@ VIDEO_EXTENSIONS = frozenset(
 # How often scan_forever wakes up between scan + sync passes.
 INTERVAL_SECONDS = 3600
 
+SOURCE_SUFFIX = ".src"
+# Covers the longest text the API accepts, in UTF-8.
+SOURCE_READ_BYTES = 8192
+
 
 class VideoEntry(NamedTuple):
-    """One video file with its stat and its external subtitle sidecars."""
+    """One video file with its stat, subtitle sidecars and source text."""
 
     path: Path
     size_bytes: int
     mtime_ns: int
     sidecars: list[subtitles.Sidecar]
+    source: str | None = None
+
+
+def read_source(path: Path) -> str | None:
+    """The text of a source file, or None when it is empty or unreadable."""
+    try:
+        with path.open("rb") as file:
+            data = file.read(SOURCE_READ_BYTES)
+    except OSError as exc:
+        logger.warning("read failed for %s: %s", path, exc)
+        return None
+    return data.decode(errors="replace").strip() or None
 
 
 def find_video_files(roots: Iterable[str]) -> list[VideoEntry]:
@@ -54,6 +70,7 @@ def find_video_files(roots: Iterable[str]) -> list[VideoEntry]:
             continue
         entries: list[VideoEntry] = []
         for dirpath, _dirnames, filenames in root_path.walk():
+            present = set(filenames)
             for name in filenames:
                 if Path(name).suffix.lower() not in VIDEO_EXTENSIONS:
                     continue
@@ -73,7 +90,15 @@ def find_video_files(roots: Iterable[str]) -> list[VideoEntry]:
                     sidecars.append(
                         subtitles.Sidecar(sub_path, sub_st.st_size, sub_st.st_mtime_ns)
                     )
-                entries.append(VideoEntry(path, st.st_size, st.st_mtime_ns, sidecars))
+                source_name = Path(name).stem + SOURCE_SUFFIX
+                source = (
+                    read_source(dirpath / source_name)
+                    if source_name in present
+                    else None
+                )
+                entries.append(
+                    VideoEntry(path, st.st_size, st.st_mtime_ns, sidecars, source)
+                )
         entries.sort(
             key=lambda e: fmt.natural_sort_key(str(e.path.relative_to(root_path)))
         )
@@ -209,6 +234,7 @@ class Scanner:
         mediainfo_paths = await queries.mediainfo_paths()
         aspect_ratio_paths = await queries.aspect_ratio_paths()
         sidecars_by_video = await queries.subtitle_files_by_video()
+        sources = await queries.video_file_sources()
 
         for video in videos:
             path = video.path
@@ -221,6 +247,9 @@ class Scanner:
                     size_bytes=video.size_bytes,
                     mtime_ns=video.mtime_ns,
                 )
+
+            if sources.get(key) != video.source:
+                await queries.set_video_file_source(path, video.source)
 
             if changed or req.force_refresh:
                 await queries.delete_mediainfo(path)

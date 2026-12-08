@@ -124,6 +124,16 @@
 {% endif %}
 {% endmacro %}
 
+{% macro provenance(mf, file_path) %}
+<table class="kv provenance">
+  <tr><th scope="row">Path</th><td><code class="path">{% set folder, slash, name = file_path.rpartition('/') %}{% if slash %}<span>{{ folder }}/</span>{% endif %}<span>{{ name }}</span></code></td></tr>
+  <tr>
+    <th scope="row"><button type="button" class="source-edit" aria-label="From (edit source)" data-url="/api/source{{ mf.path|pathencode }}" data-source="{{ mf.source or '' }}">From</button></th>
+    <td>{% if mf.source and is_http_url(mf.source) %}<a href="{{ mf.source }}" target="_blank" rel="noopener noreferrer">{{ url_without_scheme(mf.source) }}</a>{% elif mf.source %}<code>{{ mf.source }}</code>{% endif %}</td>
+  </tr>
+</table>
+{% endmacro %}
+
 {% macro nav_link(path, label) -%}
   {% if path %}<a href="/item?path={{ path|urlencode }}">{{ label }}</a>{% else %}<span class="disabled">{{ label }}</span>{% endif %}
 {%- endmacro %}
@@ -179,7 +189,7 @@
       </ul>
     </div>
   </div>
-  <div class="path"><code>{{ mf.path }}</code></div>
+  {{ provenance(mf, file_path) }}
 </header>
 
 {{ item_grid(mf, mi, ar, audio, subtitle, sub_exts, aspect_set, duration_str) }}
@@ -188,10 +198,62 @@
 <hr class="extra-sep">
 <header class="extra-head">
   <h2>{{ e.display_title }}{% if e.edition %} <span class="edition">{{ e.edition }}</span>{% endif %}{% if e.year %} <span class="year">({{ e.year }})</span>{% endif %}</h2>
-  <div class="path"><code>{{ e.mf.path }}</code></div>
+  {{ provenance(e.mf, e.file_path) }}
 </header>
 {{ item_grid(e.mf, e.mi, e.ar, e.audio, e.subtitle, e.sub_exts, e.aspect_set, e.duration_str, 'h3') }}
 {% endfor %}
+
+<dialog id="source-dialog" aria-labelledby="source-dialog-title">
+  <form>
+    <h3 class="dialog-title" id="source-dialog-title">Edit source</h3>
+    <input type="text" name="text" maxlength="2000" autocomplete="off" spellcheck="false" aria-labelledby="source-dialog-title" autofocus>
+    <p class="dialog-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" value="cancel">Cancel</button>
+      <button type="submit" class="dialog-primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function() {
+  const dialog = document.getElementById('source-dialog');
+  const form = dialog.querySelector('form');
+  const input = form.elements.text;
+  const error = dialog.querySelector('.dialog-error');
+  let opener = null;
+  document.querySelectorAll('.source-edit').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      opener = btn;
+      input.value = btn.dataset.source;
+      error.hidden = true;
+      dialog.showModal();
+      input.select();
+    });
+  });
+  dialog.querySelector('[value=cancel]').addEventListener('click', () => dialog.close());
+  // Safari doesn't focus a clicked button, so the dialog has nothing to
+  // restore focus to on its own.
+  dialog.addEventListener('close', () => opener.focus());
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    let message;
+    try {
+      const resp = await fetch(opener.dataset.url, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({text: input.value}),
+      });
+      if (resp.ok) { window.location.reload(); return; }
+      message = 'Save failed (HTTP ' + resp.status + ').';
+    } catch (err) {
+      message = 'Save failed (no response).';
+    }
+    error.textContent = message;
+    error.hidden = false;
+  });
+})();
+</script>
 
 <script>
 (function() {

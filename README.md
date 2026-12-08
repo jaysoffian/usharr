@@ -58,6 +58,87 @@ The detail pages contain sections for video, audio, subtitles and aspect ratio.
 - Subtitles: subtitle #, format, language, title, default, forced, SDH, filename extension.
 - Aspect ratio: AR and runtime percentage.
 
+#### Source
+
+Under the title, each file shows its path relative to its library folder and its source:
+
+- Path <tt>3-Iron (2004)/3-Iron (2004) Bluray-1080p.mkv</tt>
+- From <tt>3-Iron.2004.1080p.BluRay.x264-PHOBOS</tt>
+
+The source is read from a `.src` file next to the video file and may be edited in the UI by clicking "From". If it's a URL, it is shown as a link. (If this file is edited outside of Usharr, it should be kept to a single line.) This file is useful for recording the provenance of a media file. For example, to write this file using SABnzbd and have it automatically imported by Radarr and Sonarr:
+
+In Radarr and Sonarr, under Settings → Media Management → Importing, enable **Import Extra Files** and add `src` to its list of extensions (e.g. `src,srt`). They then rename the `.src` file to match the imported video and keep it beside the video through later renames. Then configure SABnzbd to use the script which follows.
+
+<details>
+<summary>Click to review SABnzbd post-processing script.</summary>
+
+```python
+#!/usr/bin/env python3
+"""SABnzbd post-processing script: note the job name beside each video.
+
+Write a sidecar '.src' file next to every video file in a completed job whose
+contents are the job's name. e.g.:
+
+    Some.Movie.2025.2160p.REMUX-GROUP.mkv
+    Some.Movie.2025.2160p.REMUX-GROUP.src   <- contains the job's name
+
+Radarr and Sonarr import and rename the .src file as an extra file as long as
+configured to do so.
+
+Install:
+  1. Put this in SABnzbd's scripts folder (Config > Folders), make it
+     executable, and select it as the script for the categories Radarr and
+     Sonarr use (Config > Categories).
+  2. In Radarr and Sonarr: Settings > Media Management > Importing, enable
+     "Import Extra Files" and add "src" to its list of extensions.
+"""
+
+import os
+import sys
+from pathlib import Path
+
+VIDEO = {
+    ".mkv",
+    ".mp4",
+    ".m4v",
+    ".avi",
+    ".mov",
+    ".ts",
+    ".m2ts",
+    ".wmv",
+    ".mpg",
+    ".mpeg",
+    ".webm",
+    ".iso",
+}
+
+
+def main():
+    if os.environ["SAB_PP_STATUS"] != "0":
+        return
+    srctxt = os.environ["SAB_FINAL_NAME"] + "\n"
+    videos = (
+        p
+        for p in Path(os.environ["SAB_COMPLETE_DIR"]).glob("**/*.*")
+        if p.suffix.lower() in VIDEO and p.is_file()
+    )
+
+    n = 0
+    for n, video in enumerate(videos, 1):
+        video.with_suffix(".src").write_text(srctxt, encoding="utf-8")
+    print(f"sidecar: {n} written")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:  # noqa: BLE001
+        print(f"sidecar: {e}")
+    sys.exit(0)
+```
+
+</details>
+
 ### Integration buttons
 
 Integration buttons link directly to the media item in any configured integrations: Plex, Tautulli, Radarr or Sonarr and Bazarr. This allows you to quickly jump from Usharr to one of the integrations to get additional details not already present in Usharr.
@@ -103,7 +184,7 @@ make build
 make image
 ```
 
-The `/config` volume expects a directory containing `config.yaml`; `usharr.db` is created alongside it. Media tree mounts can be read-only.
+The `/config` volume expects a directory containing `config.yaml`; `usharr.db` is created alongside it. Media tree mounts can be read-only, unless you want to [edit a file's source](#source) from the web UI.
 
 Sample compose file:
 

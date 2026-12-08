@@ -21,6 +21,7 @@ class VideoFile(Model):
     path: str
     size_bytes: int
     mtime_ns: int
+    source: str | None = ...
     objects: ClassVar[VideoFileManager]  # pyright: ignore[reportIncompatibleVariableOverride]
 
 
@@ -63,6 +64,17 @@ class VideoFileQuery(Query[VideoFile]):
         size_bytes__range: tuple[int, int] | list[int] | None = None,
         size_bytes__in: Iterable[int] | None = None,
         size_bytes__isnull: bool | None = None,
+        source: str | None = None,
+        source__exact: str | None = None,
+        source__contains: str | None = None,
+        source__icontains: str | None = None,
+        source__startswith: str | None = None,
+        source__istartswith: str | None = None,
+        source__endswith: str | None = None,
+        source__iendswith: str | None = None,
+        source__iexact: str | None = None,
+        source__in: Iterable[str] | None = None,
+        source__isnull: bool | None = None,
         **kwargs: Any,
     ) -> VideoFileQuery:
         """Filter by Q-expressions or field lookups."""
@@ -102,12 +114,23 @@ class VideoFileQuery(Query[VideoFile]):
         size_bytes__range: tuple[int, int] | list[int] | None = None,
         size_bytes__in: Iterable[int] | None = None,
         size_bytes__isnull: bool | None = None,
+        source: str | None = None,
+        source__exact: str | None = None,
+        source__contains: str | None = None,
+        source__icontains: str | None = None,
+        source__startswith: str | None = None,
+        source__istartswith: str | None = None,
+        source__endswith: str | None = None,
+        source__iendswith: str | None = None,
+        source__iexact: str | None = None,
+        source__in: Iterable[str] | None = None,
+        source__isnull: bool | None = None,
         **kwargs: Any,
     ) -> VideoFileQuery:
         """Exclude objects matching field lookups."""
         ...
 
-    def order_by(self, *fields: Literal["mtime_ns", "-mtime_ns", "path", "-path", "size_bytes", "-size_bytes"] | str) -> VideoFileQuery:
+    def order_by(self, *fields: Literal["mtime_ns", "-mtime_ns", "path", "-path", "size_bytes", "-size_bytes", "source", "-source"] | str) -> VideoFileQuery:
         """Order results by fields ("?" = random order)."""
         ...
 
@@ -123,7 +146,7 @@ class VideoFileQuery(Query[VideoFile]):
         """Return distinct results."""
         ...
 
-    def select(self, *fields: Literal["mtime_ns", "path", "size_bytes"] | str) -> VideoFileQuery:
+    def select(self, *fields: Literal["mtime_ns", "path", "size_bytes", "source"] | str) -> VideoFileQuery:
         """Select specific fields."""
         ...
 
@@ -147,7 +170,7 @@ class VideoFileQuery(Query[VideoFile]):
         """Add computed fields using aggregate functions."""
         ...
 
-    def group_by(self, *fields: Literal["mtime_ns", "path", "size_bytes"] | str) -> VideoFileQuery:
+    def group_by(self, *fields: Literal["mtime_ns", "path", "size_bytes", "source"] | str) -> VideoFileQuery:
         """Add GROUP BY clause."""
         ...
 
@@ -155,20 +178,20 @@ class VideoFileQuery(Query[VideoFile]):
         """Add HAVING clause for filtering grouped results."""
         ...
 
-    def values(self, *fields: Literal["mtime_ns", "path", "size_bytes"] | str) -> ValuesQuery[VideoFile]:
+    def values(self, *fields: Literal["mtime_ns", "path", "size_bytes", "source"] | str) -> ValuesQuery[VideoFile]:
         """Return dicts instead of models."""
         ...
 
     @overload
-    def values_list(self, field: Literal["mtime_ns", "path", "size_bytes"] | str, /, *, flat: Literal[True]) -> FlatValuesListQuery[VideoFile]:
+    def values_list(self, field: Literal["mtime_ns", "path", "size_bytes", "source"] | str, /, *, flat: Literal[True]) -> FlatValuesListQuery[VideoFile]:
         ...
 
     @overload
-    def values_list(self, *fields: Literal["mtime_ns", "path", "size_bytes"] | str, flat: Literal[False] = ...) -> ValuesListQuery[VideoFile]:
+    def values_list(self, *fields: Literal["mtime_ns", "path", "size_bytes", "source"] | str, flat: Literal[False] = ...) -> ValuesListQuery[VideoFile]:
         ...
 
     @overload
-    def values_list(self, *fields: Literal["mtime_ns", "path", "size_bytes"] | str, flat: bool) -> ValuesListQuery[VideoFile] | FlatValuesListQuery[VideoFile]:
+    def values_list(self, *fields: Literal["mtime_ns", "path", "size_bytes", "source"] | str, flat: bool) -> ValuesListQuery[VideoFile] | FlatValuesListQuery[VideoFile]:
         ...
 
     # Terminal methods (async, execute query)
@@ -361,6 +384,17 @@ class VideoFileManager(QueryManager[VideoFile]):
         size_bytes__range: tuple[int, int] | list[int] | None = None,
         size_bytes__in: Iterable[int] | None = None,
         size_bytes__isnull: bool | None = None,
+        source: str | None = None,
+        source__exact: str | None = None,
+        source__contains: str | None = None,
+        source__icontains: str | None = None,
+        source__startswith: str | None = None,
+        source__istartswith: str | None = None,
+        source__endswith: str | None = None,
+        source__iendswith: str | None = None,
+        source__iexact: str | None = None,
+        source__in: Iterable[str] | None = None,
+        source__isnull: bool | None = None,
         **kwargs: Any,
     ) -> VideoFileQuery:
         """Filter by Q-expressions or field lookups."""
@@ -400,25 +434,36 @@ class VideoFileManager(QueryManager[VideoFile]):
         size_bytes__range: tuple[int, int] | list[int] | None = None,
         size_bytes__in: Iterable[int] | None = None,
         size_bytes__isnull: bool | None = None,
+        source: str | None = None,
+        source__exact: str | None = None,
+        source__contains: str | None = None,
+        source__icontains: str | None = None,
+        source__startswith: str | None = None,
+        source__istartswith: str | None = None,
+        source__endswith: str | None = None,
+        source__iendswith: str | None = None,
+        source__iexact: str | None = None,
+        source__in: Iterable[str] | None = None,
+        source__isnull: bool | None = None,
         **kwargs: Any,
     ) -> VideoFileQuery:
         """Exclude objects matching field lookups."""
         ...
 
-    def values(self, *fields: Literal["mtime_ns", "path", "size_bytes"] | str) -> ValuesQuery[VideoFile]:
+    def values(self, *fields: Literal["mtime_ns", "path", "size_bytes", "source"] | str) -> ValuesQuery[VideoFile]:
         """Return dicts instead of models."""
         ...
 
     @overload
-    def values_list(self, field: Literal["mtime_ns", "path", "size_bytes"] | str, /, *, flat: Literal[True]) -> FlatValuesListQuery[VideoFile]:
+    def values_list(self, field: Literal["mtime_ns", "path", "size_bytes", "source"] | str, /, *, flat: Literal[True]) -> FlatValuesListQuery[VideoFile]:
         ...
 
     @overload
-    def values_list(self, *fields: Literal["mtime_ns", "path", "size_bytes"] | str, flat: Literal[False] = ...) -> ValuesListQuery[VideoFile]:
+    def values_list(self, *fields: Literal["mtime_ns", "path", "size_bytes", "source"] | str, flat: Literal[False] = ...) -> ValuesListQuery[VideoFile]:
         ...
 
     @overload
-    def values_list(self, *fields: Literal["mtime_ns", "path", "size_bytes"] | str, flat: bool) -> ValuesListQuery[VideoFile] | FlatValuesListQuery[VideoFile]:
+    def values_list(self, *fields: Literal["mtime_ns", "path", "size_bytes", "source"] | str, flat: bool) -> ValuesListQuery[VideoFile] | FlatValuesListQuery[VideoFile]:
         ...
 
     def distinct(self, distinct: bool = True) -> VideoFileQuery:
@@ -441,7 +486,7 @@ class VideoFileManager(QueryManager[VideoFile]):
         """Add FOR SHARE lock to query."""
         ...
 
-    def order_by(self, *fields: Literal["mtime_ns", "-mtime_ns", "path", "-path", "size_bytes", "-size_bytes"] | str) -> VideoFileQuery:
+    def order_by(self, *fields: Literal["mtime_ns", "-mtime_ns", "path", "-path", "size_bytes", "-size_bytes", "source", "-source"] | str) -> VideoFileQuery:
         """Order results by fields ("?" = random order)."""
         ...
 
@@ -495,6 +540,17 @@ class VideoFileManager(QueryManager[VideoFile]):
         size_bytes__range: tuple[int, int] | list[int] | None = None,
         size_bytes__in: Iterable[int] | None = None,
         size_bytes__isnull: bool | None = None,
+        source: str | None = None,
+        source__exact: str | None = None,
+        source__contains: str | None = None,
+        source__icontains: str | None = None,
+        source__startswith: str | None = None,
+        source__istartswith: str | None = None,
+        source__endswith: str | None = None,
+        source__iendswith: str | None = None,
+        source__iexact: str | None = None,
+        source__in: Iterable[str] | None = None,
+        source__isnull: bool | None = None,
         **kwargs: Any,
     ) -> VideoFile:
         """Get single object matching lookups."""
@@ -536,6 +592,17 @@ class VideoFileManager(QueryManager[VideoFile]):
         size_bytes__range: tuple[int, int] | list[int] | None = None,
         size_bytes__in: Iterable[int] | None = None,
         size_bytes__isnull: bool | None = None,
+        source: str | None = None,
+        source__exact: str | None = None,
+        source__contains: str | None = None,
+        source__icontains: str | None = None,
+        source__startswith: str | None = None,
+        source__istartswith: str | None = None,
+        source__endswith: str | None = None,
+        source__iendswith: str | None = None,
+        source__iexact: str | None = None,
+        source__in: Iterable[str] | None = None,
+        source__isnull: bool | None = None,
         **kwargs: Any,
     ) -> VideoFile | None:
         """Get object or None if not found."""
@@ -578,6 +645,17 @@ class VideoFileManager(QueryManager[VideoFile]):
         size_bytes__range: tuple[int, int] | list[int] | None = None,
         size_bytes__in: Iterable[int] | None = None,
         size_bytes__isnull: bool | None = None,
+        source: str | None = None,
+        source__exact: str | None = None,
+        source__contains: str | None = None,
+        source__icontains: str | None = None,
+        source__startswith: str | None = None,
+        source__istartswith: str | None = None,
+        source__endswith: str | None = None,
+        source__iendswith: str | None = None,
+        source__iexact: str | None = None,
+        source__in: Iterable[str] | None = None,
+        source__isnull: bool | None = None,
         **kwargs: Any,
     ) -> tuple[VideoFile, bool]:
         """Get object or create if not found. Returns (object, created)."""
@@ -620,6 +698,17 @@ class VideoFileManager(QueryManager[VideoFile]):
         size_bytes__range: tuple[int, int] | list[int] | None = None,
         size_bytes__in: Iterable[int] | None = None,
         size_bytes__isnull: bool | None = None,
+        source: str | None = None,
+        source__exact: str | None = None,
+        source__contains: str | None = None,
+        source__icontains: str | None = None,
+        source__startswith: str | None = None,
+        source__istartswith: str | None = None,
+        source__endswith: str | None = None,
+        source__iendswith: str | None = None,
+        source__iexact: str | None = None,
+        source__in: Iterable[str] | None = None,
+        source__isnull: bool | None = None,
         **kwargs: Any,
     ) -> tuple[VideoFile, bool]:
         """Get object, create if missing, or update it when defaults are provided."""
@@ -730,6 +819,7 @@ class VideoFileManager(QueryManager[VideoFile]):
         mtime_ns: int | None = None,
         path: str | None = None,
         size_bytes: int | None = None,
+        source: str | None = None,
     ) -> VideoFile:
         """Create new object."""
         ...
