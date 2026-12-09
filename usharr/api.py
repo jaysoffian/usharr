@@ -6,6 +6,7 @@ import unicodedata
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Annotated, Any, overload
+from uuid import uuid4
 
 from fastapi import APIRouter, Body, File, HTTPException, Response
 from fastapi.responses import StreamingResponse
@@ -249,14 +250,15 @@ class SourceUpdate(BaseModel):
         return text
 
 
-def write_source(path: Path, text: str) -> None:
-    """Replace the source file's text, or remove the file when ``text`` is empty."""
+def write_sidecar(path: Path, text: str) -> None:
+    """Replace the sidecar's text, or remove the file when ``text`` is empty."""
     if not text:
         path.unlink(missing_ok=True)
         return
-    temporary = path.with_name(f".{path.name}.tmp")
+    temporary = path.with_name(f".{uuid4().hex}.tmp")
     try:
-        temporary.write_text(text + "\n", encoding="utf-8")
+        with temporary.open("x", encoding="utf-8") as f:
+            f.write(text)
         temporary.replace(path)
     finally:
         temporary.unlink(missing_ok=True)
@@ -265,8 +267,25 @@ def write_source(path: Path, text: str) -> None:
 @api.put("/source/{file_path:path}", status_code=204)
 async def put_source(file_path: str, update: Annotated[SourceUpdate, Body()]) -> None:
     path = await lookup_path(file_path)
-    await asyncio.to_thread(write_source, path.with_suffix(SOURCE_SUFFIX), update.text)
+    await asyncio.to_thread(
+        write_sidecar,
+        path.with_suffix(SOURCE_SUFFIX),
+        update.text + "\n" if update.text else "",
+    )
     await queries.set_video_file_source(path, update.text or None)
+
+
+class NoteUpdate(BaseModel):
+    text: str
+
+
+@api.put("/note/{file_path:path}", status_code=204)
+async def put_note(file_path: str, update: Annotated[NoteUpdate, Body()]) -> None:
+    path = await lookup_path(file_path)
+    if not await asyncio.to_thread(path.is_file):
+        raise HTTPException(status_code=404, detail="video file is missing")
+    text = update.text if update.text.strip() else ""
+    await asyncio.to_thread(write_sidecar, path.with_suffix(".note"), text)
 
 
 @api.post("/task/scan")

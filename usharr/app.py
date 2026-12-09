@@ -4,6 +4,7 @@ import asyncio
 import logging
 import os
 import re
+import stat
 import subprocess
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -272,7 +273,21 @@ async def extra_paths(path: str) -> list[str]:
     return [p for p in await queries.paths_under(parent_prefix) if queries.is_extra(p)]
 
 
-async def can_edit_source(video_path: str) -> bool:
+def read_note(video_path: str) -> str | None:
+    """Return empty text for a missing note, or None if it cannot be displayed."""
+    path = Path(video_path).with_suffix(".note")
+    try:
+        if not stat.S_ISREG(path.lstat().st_mode):
+            return None
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return ""
+    except OSError, UnicodeError:
+        return None
+    return text if text.strip() else ""
+
+
+async def can_edit_sidecars(video_path: str) -> bool:
     directory = Path(video_path).parent
     # The trailing /. also requires the parent to resolve to a directory.
     return await asyncio.to_thread(os.access, f"{directory}/.", os.W_OK | os.X_OK)
@@ -288,7 +303,8 @@ async def gather_extras(path: str) -> list[dict]:
             {
                 "mf": pm.mf,
                 "file_path": views.display_path(ep, get_config().library),
-                "can_edit_source": await can_edit_source(ep),
+                "can_edit_sidecars": await can_edit_sidecars(ep),
+                "note": await asyncio.to_thread(read_note, ep),
                 "mi": pm.mediainfo,
                 "ar": pm.aspect_ratio,
                 "audio": pm.audio,
@@ -432,7 +448,8 @@ async def item_detail(request: Request, path: str) -> Response:
         {
             "mf": mf,
             "file_path": views.display_path(path, config.library),
-            "can_edit_source": await can_edit_source(path),
+            "can_edit_sidecars": await can_edit_sidecars(path),
+            "note": await asyncio.to_thread(read_note, path),
             "mi": mi,
             "ar": ar,
             "audio": audio_rows,

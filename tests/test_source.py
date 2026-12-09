@@ -173,7 +173,7 @@ def put(
     app.include_router(api.api)
     client = TestClient(app)
 
-    async def call(body: object, path: Path) -> tuple[int, str | None]:
+    async def call(body: object, path: Path, kind: str) -> tuple[int, str | None]:
         await database.connect()
         try:
             if await queries.get(video) is None:
@@ -181,7 +181,7 @@ def put(
                     path=str(video), size_bytes=1, mtime_ns=1
                 )
             response = await asyncio.to_thread(
-                client.put, f"/api/source{path}", json=body
+                client.put, f"/api/{kind}{path}", json=body
             )
             row = await queries.get(video)
             assert row is not None
@@ -189,8 +189,10 @@ def put(
         finally:
             await database.close()
 
-    def run(body: object, path: Path = video) -> tuple[int, str | None]:
-        return asyncio.run(call(body, path))
+    def run(
+        body: object, path: Path = video, kind: str = "source"
+    ) -> tuple[int, str | None]:
+        return asyncio.run(call(body, path, kind))
 
     yield run
 
@@ -215,6 +217,23 @@ def test_put_writes_replaces_and_deletes(put, tmp_path: Path):
 
     assert put({"text": ""}) == (204, None)
     assert lib_files(tmp_path) == {video: b"x"}
+
+
+def test_note_lifecycle(put, tmp_path: Path):
+    video = tmp_path / "lib" / "Film (2004) Bluray-1080p.mkv"
+    note = video.with_suffix(".note")
+    text = "  Source — UHD\n\nCredits & subtitles.\n"
+    assert put({"text": text}, kind="note") == (204, None)
+    assert note.read_text() == text
+    assert web.read_note(str(video)) == text
+    note.write_text("Externally edited")
+    assert web.read_note(str(video)) == "Externally edited"
+    assert put({"text": "\t\n "}, kind="note") == (204, None)
+    assert not note.exists()
+    assert web.read_note(str(video)) == ""
+    video.unlink()
+    assert put({"text": text}, kind="note")[0] == 404
+    assert not note.exists()
 
 
 @pytest.mark.parametrize(
@@ -257,7 +276,7 @@ def test_failed_write_leaves_no_temporary_file(tmp_path: Path):
     target = tmp_path / "a.src"
     target.mkdir()
     with pytest.raises(OSError):
-        api.write_source(target, "text")
+        api.write_sidecar(target, "text")
     assert [p.name for p in tmp_path.iterdir()] == ["a.src"]
 
 
@@ -344,6 +363,7 @@ def test_detail_page_renders_sources(tmp_path: Path, monkeypatch: pytest.MonkeyP
     offline = root / "Offline (2004)" / "Offline (2004).mkv"
     for video in (linked, hostile, bare):
         video.parent.mkdir(parents=True)
+    hostile.with_suffix(".note").write_text(HOSTILE)
     sources = {
         linked: "https://archive.org/details/x?a=1&b=2",
         hostile: HOSTILE,
@@ -385,7 +405,7 @@ def test_detail_page_renders_sources(tmp_path: Path, monkeypatch: pytest.MonkeyP
     page = html[linked]
     assert (
         '<div class="path"><code>Linked (2001)/</code><span><code>Linked (2001).mkv</code> '
-        '<span class="subtle file-size">(1.5 GB)</span></span></div>'
+        '<span class="subtle file-size">(1.5 GB)</span>'
     ) in page
     assert (
         '<a href="https://archive.org/details/x?a=1&amp;b=2" target="_blank"'
@@ -397,6 +417,11 @@ def test_detail_page_renders_sources(tmp_path: Path, monkeypatch: pytest.MonkeyP
 
     page = html[hostile]
     escaped = "&lt;script&gt;alert(&#34;x&#34;)&lt;/script&gt; &#39;quoted&#39;"
+    assert f'data-note="{escaped}"' in page
+    assert "M16 13H8" in page
+    assert "M17 16v6" in html[bare]
+    assert 'data-note=""' in html[bare]
+    assert "M16 13H8" not in html[bare]
     assert f"<code>{escaped}</code>" in page
     assert f'data-source="{escaped}"' in page
     assert "<script>alert(" not in page

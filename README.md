@@ -58,6 +58,10 @@ The detail pages contain sections for video, audio, subtitles and aspect ratio.
 - Subtitles: subtitle #, format, language, title, default, forced, SDH, filename extension.
 - Aspect ratio: AR and runtime percentage.
 
+#### Notes
+
+Click the note icon after a file’s size to read or edit free-form text. A plus marks an empty note. Text lines indicate a saved note. Saving writes a UTF-8 sidecar beside the video (for example, `Movie.note` for `Movie.mkv`). Saving blank text removes it. Usharr reads notes from disk when the detail page opens, including for extras. Read-only libraries display existing notes.
+
 #### Source
 
 Under the title, each file shows its path relative to its library folder and its source:
@@ -184,7 +188,7 @@ make build
 make image
 ```
 
-The `/config` volume expects a directory containing `config.yaml`; `usharr.db` is created alongside it. Media tree mounts can be read-only, unless you want to [edit a file's source](#source) from the web UI.
+The `/config` volume expects a directory containing `config.yaml`; `usharr.db` is created alongside it. Media tree mounts can be read-only, unless you want to [edit a file's source](#source) or [notes](#notes) from the web UI.
 
 Sample compose file:
 

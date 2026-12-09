@@ -124,9 +124,27 @@
 {% endif %}
 {% endmacro %}
 
-{% macro provenance(mf, file_path, editable) %}
+{% macro provenance(mf, file_path, editable, note) %}
 <div class="provenance">
-  <div class="path">{% set folder, slash, name = file_path.rpartition('/') %}{% if slash %}<code>{{ folder }}/</code>{% endif %}<span><code>{{ name }}</code> <span class="subtle file-size">({{ mf.size_bytes|filesizeformat|replace('kB', 'KB') }})</span></span></div>
+  <div class="path">{% set folder, slash, name = file_path.rpartition('/') %}{% if slash %}<code>{{ folder }}/</code>{% endif %}<span><code>{{ name }}</code> <span class="subtle file-size">({{ mf.size_bytes|filesizeformat|replace('kB', 'KB') }})</span>
+    {% if note or (editable and note is not none) %}
+    <button type="button" class="note-edit subtle" aria-label="Notes" title="Notes" data-url="/api/note{{ mf.path|pathencode }}" data-note="{{ note }}" {% if not editable %}data-readonly{% endif %}>
+      <!-- File Text and File Plus Corner by Lucide Contributors, ISC license: https://lucide.dev/license -->
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2v5a1 1 0 0 0 1 1h5"/>
+        {% if note %}
+        <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/>
+        <path d="M10 9H8"/>
+        <path d="M16 13H8"/>
+        <path d="M16 17H8"/>
+        {% else %}
+        <path d="M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35"/>
+        <path d="M14 19h6"/>
+        <path d="M17 16v6"/>
+        {% endif %}
+      </svg>
+    </button>
+    {% endif %}</span></div>
   {% if mf.source or editable %}
   <div>
     {% if mf.source and is_http_url(mf.source) %}<a href="{{ mf.source }}" target="_blank" rel="noopener noreferrer">{{ url_without_scheme(mf.source) }}</a>{% elif mf.source %}<code>{{ mf.source }}</code>{% else %}<i>No source</i>{% endif %}
@@ -200,7 +218,7 @@
       </ul>
     </div>
   </div>
-  {{ provenance(mf, file_path, can_edit_source) }}
+  {{ provenance(mf, file_path, can_edit_sidecars, note) }}
 </header>
 
 {{ item_grid(mf, mi, ar, audio, subtitle, sub_exts, aspect_set, duration_str) }}
@@ -209,15 +227,20 @@
 <hr class="extra-sep">
 <header class="extra-head">
   <h2>{{ e.display_title }}{% if e.edition %} <span class="edition">{{ e.edition }}</span>{% endif %}{% if e.year %} <span class="year">({{ e.year }})</span>{% endif %}</h2>
-  {{ provenance(e.mf, e.file_path, e.can_edit_source) }}
+  {{ provenance(e.mf, e.file_path, e.can_edit_sidecars, e.note) }}
 </header>
 {{ item_grid(e.mf, e.mi, e.ar, e.audio, e.subtitle, e.sub_exts, e.aspect_set, e.duration_str, 'h3') }}
 {% endfor %}
 
-<dialog id="source-dialog" aria-labelledby="source-dialog-title">
+{% for kind, label in [('source', 'Edit source'), ('note', 'Notes')] %}
+<dialog class="sidecar-dialog" id="{{ kind }}-dialog" aria-labelledby="{{ kind }}-dialog-title">
   <form>
-    <h3 class="dialog-title" id="source-dialog-title">Edit source</h3>
-    <input type="text" name="text" maxlength="2000" autocomplete="off" spellcheck="false" aria-labelledby="source-dialog-title" autofocus>
+    <h3 class="dialog-title" id="{{ kind }}-dialog-title">{{ label }}</h3>
+    {% if kind == 'note' %}
+    <textarea name="text" rows="10" aria-labelledby="note-dialog-title" autofocus></textarea>
+    {% else %}
+    <input type="text" name="text" maxlength="2000" autocomplete="off" spellcheck="false" aria-labelledby="{{ kind }}-dialog-title" autofocus>
+    {% endif %}
     <p class="dialog-error" role="alert" hidden></p>
     <div class="dialog-actions">
       <button type="button" value="cancel">Cancel</button>
@@ -225,21 +248,25 @@
     </div>
   </form>
 </dialog>
+{% endfor %}
 
 <script>
-(function() {
-  const dialog = document.getElementById('source-dialog');
+['source', 'note'].forEach(function(kind) {
+  const dialog = document.getElementById(kind + '-dialog');
   const form = dialog.querySelector('form');
   const input = form.elements.text;
   const error = dialog.querySelector('.dialog-error');
   let opener = null;
-  document.querySelectorAll('.source-edit').forEach(function(btn) {
+  document.querySelectorAll('.' + kind + '-edit').forEach(function(btn) {
     btn.addEventListener('click', function() {
       opener = btn;
-      input.value = btn.dataset.source;
+      input.value = btn.dataset[kind];
+      input.readOnly = btn.hasAttribute('data-readonly');
+      form.querySelector('[type=submit]').hidden = input.readOnly;
+      form.querySelector('[value=cancel]').textContent = input.readOnly ? 'Close' : 'Cancel';
       error.hidden = true;
       dialog.showModal();
-      input.select();
+      if (kind === 'source') input.select();
     });
   });
   dialog.querySelector('[value=cancel]').addEventListener('click', () => dialog.close());
@@ -248,6 +275,7 @@
   dialog.addEventListener('close', () => opener.focus());
   form.addEventListener('submit', async function(e) {
     e.preventDefault();
+    if (input.readOnly) return;
     let message;
     try {
       const resp = await fetch(opener.dataset.url, {
@@ -263,7 +291,7 @@
     error.textContent = message;
     error.hidden = false;
   });
-})();
+});
 </script>
 
 <script>
