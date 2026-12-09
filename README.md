@@ -53,6 +53,8 @@ Files living under a Plex-style extras subfolder (`Extras`, `Interviews`, `Featu
 
 The detail pages contain sections for video, audio, subtitles and aspect ratio.
 
+When the file is matched in Plex, its Plex poster appears to the right of the title. An episode shows its show's poster.
+
 - Video: codec, profile, resolution, bit depth, HDR, Color (Color, % Color w/monochrome scenes, % Monochrome w/color scenes, or Monochrome), frame rate, bit rate, container, duration.
 - Audio: track #, language, title, default, forced, technical details
 - Subtitles: subtitle #, format, language, title, default, forced, SDH, filename extension.

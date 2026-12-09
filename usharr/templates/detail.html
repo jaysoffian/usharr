@@ -177,6 +177,8 @@
   <button class="menu-btn nav-kebab" aria-expanded="false" aria-label="{{ label }}"><svg viewBox="0 0 48 48" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="24" cy="12" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="24" cy="36" r="3"/></svg></button>
 {%- endmacro %}
 {% block content %}
+<div class="detail-top">
+<div class="detail-top-main">
 <nav class="detail-nav">
   {% if is_episode %}
   <div class="menu nav-split nav-split-prev">
@@ -227,6 +229,9 @@
   </div>
   {{ provenance(mf, mi, file_path, can_edit_sidecars, note, nfo) }}
 </header>
+</div>
+{% if plex_item %}<img class="detail-poster" src="/item/poster?path={{ mf.path|urlencode }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}
+</div>
 
 {{ item_grid(mf, mi, ar, audio, subtitle, sub_exts, aspect_set, duration_str) }}
 

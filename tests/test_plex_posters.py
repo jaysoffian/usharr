@@ -7,9 +7,10 @@ from pathlib import Path
 
 import httpx
 import pytest
+from fastapi import HTTPException
 from PIL import Image
 
-from usharr import database, http, plex, plex_posters, queries
+from usharr import app, database, http, plex, plex_posters, queries
 from usharr.config import Config, PlexConfig, PosterStyleConfig
 from usharr.models import VideoFile
 
@@ -112,6 +113,7 @@ class FakePlex:
         self.requests: list[tuple[str, str]] = []
         self.request_headers: dict[str, httpx.Headers] = {}
         self.uploads: dict[str, bytes] = {}
+        self.transcodes: list[dict[str, str]] = []
 
     def add(self, rating_key: str, poster: bytes | int) -> None:
         self.thumbs[rating_key] = f"/library/metadata/{rating_key}/thumb/100"
@@ -142,6 +144,9 @@ class FakePlex:
         self.request_headers[target] = request.headers
         if target in self.files:
             return self.file(target)
+        if path == "/photo/:/transcode":
+            self.transcodes.append(dict(request.url.params))
+            path = request.url.params["url"]
         rating_key = path.split("/")[3]
         if request.method == "POST" and path.endswith("/posters"):
             self.uploads[rating_key] = request.content
@@ -483,3 +488,65 @@ def test_fingerprint_tracks_the_style():
         plex_posters.style_fingerprint(PosterStyleConfig(font_size=40)) != FINGERPRINT
     )
     assert plex_posters.style_fingerprint(PosterStyleConfig()) == FINGERPRINT
+
+
+# --- detail-page poster ---------------------------------------------------
+
+
+async def fetch_poster(setup: Callable[[], Awaitable[None]], path: str) -> bytes:
+    """Run the detail page's poster route against the fake."""
+    await database.connect()
+    try:
+        await plex.save_auth("tok", "http://plex.test:32400", "Test")
+        await setup()
+        return bytes((await app.item_poster(path)).body)
+    finally:
+        await http.close()
+        await database.close()
+
+
+def test_detail_poster_is_scaled_by_plex(fake_plex: FakePlex):
+    async def setup() -> None:
+        fake_plex.add("1", b"movie poster")
+        await seed_movie("1", "Alpha")
+
+    assert asyncio.run(fetch_poster(setup, "/media/Alpha.mkv")) == b"movie poster"
+    assert fake_plex.transcodes == [
+        {"url": fake_plex.thumbs["1"], "width": "300", "height": "450", "minSize": "1"}
+    ]
+    (transcode,) = (t for t in fake_plex.request_headers if t.startswith("/photo/"))
+    assert fake_plex.request_headers[transcode]["X-Plex-Token"] == "tok"
+
+
+def test_detail_poster_of_an_episode_is_its_show(fake_plex: FakePlex):
+    path = "/media/Show/Season 1/Show - S01E01.mkv"
+
+    async def setup() -> None:
+        fake_plex.add("5", b"show poster")
+        fake_plex.add("10", b"episode still")
+        await VideoFile.objects.create(path=path, size_bytes=1, mtime_ns=1)
+        await queries.upsert_plex_item(
+            rating_key="10", item_type="episode", show_rating_key="5", local_path=path
+        )
+
+    assert asyncio.run(fetch_poster(setup, path)) == b"show poster"
+
+
+def test_detail_poster_is_missing_without_a_plex_match(fake_plex: FakePlex):
+    async def setup() -> None:
+        pass
+
+    with pytest.raises(HTTPException) as raised:
+        asyncio.run(fetch_poster(setup, "/media/Unmatched.mkv"))
+    assert raised.value.status_code == 404
+    assert fake_plex.requests == []
+
+
+def test_detail_poster_is_missing_when_plex_fails(fake_plex: FakePlex):
+    async def setup() -> None:
+        fake_plex.add("1", 500)
+        await seed_movie("1", "Alpha")
+
+    with pytest.raises(HTTPException) as raised:
+        asyncio.run(fetch_poster(setup, "/media/Alpha.mkv"))
+    assert raised.value.status_code == 404

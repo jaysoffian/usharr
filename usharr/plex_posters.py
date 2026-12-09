@@ -175,6 +175,24 @@ class Server:
             raise plex.PlexError(msg)
         return r.content
 
+    async def thumbnail(self, rating_key: str, width: int, height: int) -> bytes:
+        """An item's current poster, scaled by Plex to fit the given size."""
+        r = await http.client().get(
+            f"{self.url}/photo/:/transcode",
+            params={
+                "url": await self.thumb(rating_key),
+                "width": width,
+                "height": height,
+                "minSize": 1,
+            },
+            headers=self.headers,
+            timeout=30.0,
+        )
+        if r.status_code != 200:
+            msg = f"GET /photo/:/transcode for {rating_key} → {r.status_code}"
+            raise plex.PlexError(msg)
+        return r.content
+
     async def first_candidate(self, item: PlexItem) -> tuple[str, bytes]:
         """Plex's first downloadable provider poster for an item."""
         endpoint = f"{self.url}/library/metadata/{item.rating_key}/posters"

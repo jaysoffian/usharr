@@ -610,6 +610,8 @@ table.library .links a { margin-right: 6px; }
 /* detail page */
 .detail-nav {
   display: flex;
+  /* The badges drop to a second row rather than run under the poster. */
+  flex-wrap: wrap;
   gap: 6px;
   align-items: center;
   /* main no longer has top padding (library pages need h1 flush under
@@ -684,6 +686,35 @@ table.library .links a { margin-right: 6px; }
   padding-bottom: 14px;
   border-bottom: 1px solid var(--border);
   margin-bottom: 14px;
+}
+/* Nav and title with the poster at the right; the rule under the title
+ * spans both. */
+.detail-top {
+  position: relative;
+  /* Keeps the nav's top margin inside, so the poster measures from the
+   * topbar rather than from the nav. */
+  display: flow-root;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+.detail-top .detail-head { border-bottom: none; margin-bottom: 0; }
+/* Out of flow so the poster takes its height from the nav and title
+ * rather than setting it. The box is wide enough for a 16:9 thumbnail at
+ * the usual header height; the image sits whole inside it, top right,
+ * so a portrait poster leaves the box's left side empty. */
+.detail-top { --poster-width: min(233px, 30%); }
+.detail-poster {
+  position: absolute;
+  top: 6px;
+  right: 0;
+  width: var(--poster-width);
+  height: calc(100% - 12px);
+  max-height: 150px;
+  object-fit: contain;
+  object-position: right top;
+}
+.detail-top:has(.detail-poster) .detail-top-main {
+  padding-right: calc(var(--poster-width) + 16px);
 }
 .detail-head .title-line {
   display: flex;
@@ -940,10 +971,11 @@ pre.err {
   .letter-rail { display: none; }
   body:has(.letter-rail) main { padding-right: 16px; }
 
-  /* Detail nav: hide Prev/Next (and the TV split-button kebabs). The
-   * remaining row — service icons, badges — wraps instead of
-   * overflowing. */
-  .detail-nav { flex-wrap: wrap; }
+  /* No room for the poster beside the title. */
+  .detail-poster { display: none; }
+  .detail-top:has(.detail-poster) .detail-top-main { padding-right: 0; }
+
+  /* Detail nav: hide Prev/Next (and the TV split-button kebabs). */
   .detail-nav > .btn,
   .detail-nav > .nav-split { display: none; }
   .mi-badges { flex-wrap: wrap; }

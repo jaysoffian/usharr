@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
+import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
@@ -22,7 +23,16 @@ from fastapi.templating import Jinja2Templates
 from oxyde_admin import FastAPIAdmin
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from usharr import database, http, mediainfo, plex, queries, redirect, views
+from usharr import (
+    database,
+    http,
+    mediainfo,
+    plex,
+    plex_posters,
+    queries,
+    redirect,
+    views,
+)
 from usharr import format as fmt
 from usharr.api import api
 from usharr.config import get_config
@@ -499,6 +509,27 @@ async def item_detail(request: Request, path: str) -> Response:
             **asdict(nav),
             "mi_badges": fmt.mediainfo_badges(mi, audio_rows),
         },
+    )
+
+
+@app.get("/item/poster", include_in_schema=False)
+async def item_poster(path: str) -> Response:
+    """The Plex poster of a movie, or of an episode's show."""
+    plex_item = await queries.get_plex_item_by_local_path(path)
+    if plex_item is None:
+        raise HTTPException(404)
+    try:
+        server = await plex_posters.Server.connect()
+        data = await server.thumbnail(
+            plex_item.show_rating_key or plex_item.rating_key, 300, 450
+        )
+    except (plex.PlexError, httpx.HTTPError) as e:
+        logger.warning("poster for %s: %s", path, e)
+        raise HTTPException(404) from e
+    return Response(
+        data,
+        media_type="image/jpeg",
+        headers={"Cache-Control": "private, max-age=3600"},
     )
 
 
