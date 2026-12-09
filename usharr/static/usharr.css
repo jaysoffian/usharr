@@ -432,10 +432,26 @@ table.library tbody tr[id^="jump-"] {
    * target below the sticky chrome. */
   scroll-margin-top: calc(var(--topbar-h) + var(--table-pad) + var(--thead-h));
 }
-table.library tbody tr.scan-error {
-  background: var(--err-bg);
-  color: var(--err-fg);
+.scan-warning, .ar-status { color: var(--fg-dim); }
+.ar-status { position: relative; }
+.ar-status [role="tooltip"] {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 2;
+  width: max-content;
+  max-width: min(20rem, 45vw);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-alt);
+  color: var(--fg);
 }
+.ar-status:hover [role="tooltip"],
+.ar-status:focus [role="tooltip"] { display: block; }
 
 /* A-Z jump rail pinned on the right edge of the viewport, stretched
  * to full height. justify-content: space-between pins '#' at top and

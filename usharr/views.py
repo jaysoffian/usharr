@@ -82,9 +82,12 @@ def sub_chip(r: queries.LibraryRow) -> dict | None:
     return fmt.format_sub_chip(r.subtitles)
 
 
-def has_error(r: queries.LibraryRow) -> bool:
-    mi, ar = r.mediainfo, r.aspect_ratio
-    return bool((mi.error if mi else None) or (ar.error if ar else None))
+def aspect_error(ar: models.AspectRatio | None) -> str | None:
+    if not ar or not ar.error:
+        return None
+    if ar.error.startswith("duration too short"):
+        return "Clip too short to measure aspect ratio."
+    return ar.error
 
 
 def aspects(r: queries.LibraryRow) -> tuple[list[dict], bool]:
@@ -352,18 +355,6 @@ def display_path(path: str, library: dict[str, list[str]]) -> str:
 
 def color(ar: models.AspectRatio | None) -> str:
     return fmt.format_color(ar.color_pct if ar else None)
-
-
-def detail_error(
-    mi: models.Mediainfo | None, ar: models.AspectRatio | None
-) -> str | None:
-    """The combined ``mediainfo: .. ; aspect_ratio: ..`` string, or None."""
-    errors: list[str] = []
-    if mi and mi.error:
-        errors.append(f"mediainfo: {mi.error}")
-    if ar and ar.error:
-        errors.append(f"aspect_ratio: {ar.error}")
-    return "; ".join(errors) if errors else None
 
 
 @dataclass(frozen=True, slots=True)

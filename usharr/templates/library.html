@@ -40,13 +40,16 @@
   {% set u_bazarr = bazarr_url(r.movie, r.series, config) %}
   {% set u_radarr = radarr_url(r.movie, config.radarr.url) %}
   {% set u_sonarr = sonarr_url(r.series, config.sonarr.url) %}
-  <tr class="{{ 'scan-error' if has_error(r) else '' }}"
+  <tr
       {% if L %}id="jump-{{ L }}"{% endif %}
       {% if r.kind == 'episode' %}data-show-title="{{ r.plex_show_title }}" data-season-num="{{ r.plex_season_number or 0 }}"{% endif %}
       data-href="/item?path={{ r.path|urlencode }}">
-    <td class="title{% if r.kind == 'episode' %} episode-title{% endif %}"><a href="/item?path={{ r.path|urlencode }}">{{ grid_title(r) }}{% if grid_edition(r) %} <span class="edition">{{ grid_edition(r) }}</span>{% endif %}</a></td>
+    <td class="title{% if r.kind == 'episode' %} episode-title{% endif %}"><a href="/item?path={{ r.path|urlencode }}">{{ grid_title(r) }}{% if r.mediainfo and r.mediainfo.error %} <span class="scan-warning" role="img" aria-label="MediaInfo scan failed" title="MediaInfo scan failed">⚠︎</span>{% endif %}{% if grid_edition(r) %} <span class="edition">{{ grid_edition(r) }}</span>{% endif %}</a></td>
     <td class="narrow">{{ grid_year(r) or '' }}</td>
     <td class="narrow ars">
+      {% if not ars and r.aspect_ratio and r.aspect_ratio.error %}
+      <span class="ar-status" tabindex="0" aria-describedby="ar-tip-{{ loop.index }}">n/a<span role="tooltip" id="ar-tip-{{ loop.index }}">{{ aspect_error(r.aspect_ratio) }}</span></span>
+      {% endif %}
       {% for a in ars %}<span class="{{ 'ar primary' if a.is_primary else 'ar' }}">{{ a.ratio|round(2) }}</span>{% if not loop.last %} {% endif %}{% endfor %}{% if truncated %} <span class="ar-more">…</span>{% endif %}
     </td>
     <td class="video">{{ video_summary(r) }}</td>

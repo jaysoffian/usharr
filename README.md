@@ -43,7 +43,7 @@ One page per entry in `library` with a table on each page with one row per media
 
 Title gets an edition badge when the filename carries an `{edition-NAME}` tag; year falls back to a parsed `(YYYY)` when Plex has no entry.
 
-Rows highlighted red failed when running `mediainfo` on them.
+A warning icon beside a title indicates a MediaInfo scan failure. When aspect-ratio analysis fails, the AR column shows a muted “n/a” with the reason on hover or keyboard focus. The detail page shows the reason beside the affected information.
 
 TV libraries roll episodes up under show + season header rows — click a show header to toggle all of its seasons, click a season header for just that one, or click the table header to flip the whole library.
 

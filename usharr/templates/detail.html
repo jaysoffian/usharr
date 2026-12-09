@@ -61,7 +61,10 @@
   </tbody>
 </table>
 {% endif %}
-{% else %}
+{% endif %}
+{% if ar and ar.error %}
+<p class="empty">{{ aspect_error(ar) }}</p>
+{% elif not aspect_set %}
 <p class="empty">No AR data.</p>
 {% endif %}
 </section>
@@ -118,13 +121,9 @@
 </section>
 
 </div>
-{% set err = detail_error(mi, ar) %}
-{% if err %}
-<pre class="err">{{ err }}</pre>
-{% endif %}
 {% endmacro %}
 
-{% macro provenance(mf, file_path, editable, note) %}
+{% macro provenance(mf, mi, file_path, editable, note) %}
 <div class="provenance">
   <div class="path">{% set folder, slash, name = file_path.rpartition('/') %}{% if slash %}<code>{{ folder }}/</code>{% endif %}<span><code>{{ name }}</code> <span class="subtle file-size">({{ mf.size_bytes|filesizeformat|replace('kB', 'KB') }})</span>
     {% if note or (editable and note is not none) %}
@@ -145,6 +144,7 @@
       </svg>
     </button>
     {% endif %}</span></div>
+  {% if mi and mi.error %}<div class="subtle">MediaInfo scan failed. {{ mi.error }}</div>{% endif %}
   {% if mf.source or editable %}
   <div>
     {% if mf.source and is_http_url(mf.source) %}<a href="{{ mf.source }}" target="_blank" rel="noopener noreferrer">{{ url_without_scheme(mf.source) }}</a>{% elif mf.source %}<code>{{ mf.source }}</code>{% else %}<i>No source</i>{% endif %}
@@ -218,7 +218,7 @@
       </ul>
     </div>
   </div>
-  {{ provenance(mf, file_path, can_edit_sidecars, note) }}
+  {{ provenance(mf, mi, file_path, can_edit_sidecars, note) }}
 </header>
 
 {{ item_grid(mf, mi, ar, audio, subtitle, sub_exts, aspect_set, duration_str) }}
@@ -227,7 +227,7 @@
 <hr class="extra-sep">
 <header class="extra-head">
   <h2>{{ e.display_title }}{% if e.edition %} <span class="edition">{{ e.edition }}</span>{% endif %}{% if e.year %} <span class="year">({{ e.year }})</span>{% endif %}</h2>
-  {{ provenance(e.mf, e.file_path, e.can_edit_sidecars, e.note) }}
+  {{ provenance(e.mf, e.mi, e.file_path, e.can_edit_sidecars, e.note) }}
 </header>
 {{ item_grid(e.mf, e.mi, e.ar, e.audio, e.subtitle, e.sub_exts, e.aspect_set, e.duration_str, 'h3') }}
 {% endfor %}
