@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ "File not found" if lib else "Page not found" }} — usharr{% endblock %}
+{% block content %}
+<section class="recovery">
+{% if lib %}
+<h1>File not found</h1>
+<p>No match for <code>{{ old }}</code> in {{ lib.label }}.</p>
+{% if candidates %}
+<h2>Did you mean…</h2>
+<ul>{% for item in candidates %}
+<li><a href="{{ route }}?path={{ item.path|pathencode }}">
+  <strong>{{ item.title }}</strong>{% if item.edition %} <span class="edition">{{ item.edition }}</span>{% endif %}{% if item.year %} <span class="year">({{ item.year }})</span>{% endif %}
+  <small><code>{{ item.file_path }}</code></small>
+</a></li>
+{% endfor %}</ul>
+{% endif %}
+{% else %}
+<h1>Page not found</h1>
+<p>This link doesn’t lead to an item or collection in Usharr.</p>
+{% endif %}
+</section>
+{% endblock %}

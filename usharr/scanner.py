@@ -145,9 +145,11 @@ class Scanner:
         self.aspect_ratio = AspectRatioProber()
         self.queue: asyncio.Queue[ScanRequest] = asyncio.Queue()
         self.tasks: tuple[asyncio.Task, ...] = ()
-        # Bumped once per processed queue request; readers cache derived
+        # Bumped after each scan and each sync; readers cache derived
         # library state against it.
         self.generation = 0
+        self.pass_finished = asyncio.Event()
+        self.scanning = False
 
     async def enqueue(
         self,
@@ -203,16 +205,32 @@ class Scanner:
                     # req.path is always None
                 )
                 self.queue.task_done()
+            self.scanning = True
             try:
-                await self.scan(req)
+                try:
+                    await self.scan(req)
+                finally:
+                    # Paths are current once the scan ends, so waiters
+                    # don't sit through the sync. A failed scan still
+                    # bumps: it may have changed rows.
+                    self.scanning = False
+                    self.generation += 1
+                    self.pass_finished.set()
+                    self.pass_finished = asyncio.Event()
                 await self.sync()
             except Exception as exc:
                 logger.exception("Exception while processing queue: %s", str(exc))
             finally:
-                # A failed pass still bumps: a partial scan may have
-                # changed rows.
                 self.generation += 1
                 self.queue.task_done()
+
+    async def reconcile_once(self) -> None:
+        """Share the next completed pass with other requests and webhook triggers."""
+        if self.tasks:
+            finished = self.pass_finished
+            if not self.scanning and self.queue.empty():
+                await self.enqueue(ScanRequest())
+            await finished.wait()
 
     async def scan(self, /, req: ScanRequest) -> None:
         """Scan for new/updated media files and/or refresh/analyze existing files."""

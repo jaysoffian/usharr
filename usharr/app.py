@@ -5,7 +5,7 @@ import logging
 import os
 import re
 import subprocess
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass
 from functools import cache
@@ -14,16 +14,18 @@ from typing import Any
 from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.exception_handlers import http_exception_handler
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from oxyde_admin import FastAPIAdmin
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from usharr import database, http, mediainfo, plex, queries, views
+from usharr import database, http, mediainfo, plex, queries, redirect, views
 from usharr import format as fmt
 from usharr.api import api
 from usharr.config import get_config
-from usharr.scanner import scanner
+from usharr.scanner import VIDEO_EXTENSIONS, scanner
 
 
 def configure_logging() -> None:
@@ -224,8 +226,10 @@ async def ordered_library_rows(lib: Library) -> list[queries.LibraryRow]:
     cached = ordered_rows_cache.get(lib.slug)
     if cached is not None and cached[0] == scanner.generation:
         return cached[1]
+    # Read before the query: a pass that ends mid-query leaves these rows stale.
+    generation = scanner.generation
     rows = await queries.library_rows(lib.paths, key=views.library_sort_key)
-    ordered_rows_cache[lib.slug] = (scanner.generation, rows)
+    ordered_rows_cache[lib.slug] = (generation, rows)
     return rows
 
 
@@ -309,17 +313,101 @@ def library_for(path: str) -> Library | None:
         (
             lib
             for lib in libraries()
-            if any(path.startswith(p.rstrip("/") + "/") for p in lib.paths)
+            if any(Path(path).is_relative_to(root) for root in lib.paths)
         ),
         None,
     )
 
 
+@app.exception_handler(404)
+async def not_found(request: Request, exc: StarletteHTTPException) -> Response:
+    if request.url.path.startswith(
+        ("/api/", "/static/")
+    ) or "text/html" not in request.headers.get("accept", ""):
+        return await http_exception_handler(request, exc)
+    return missing_page(request)
+
+
+def missing_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request, "missing.html", {"libraries": libraries()}, status_code=404
+    )
+
+
+async def load_or_recover[T](
+    request: Request, path: str, load: Callable[[str], Awaitable[T | None]]
+) -> T | Response:
+    item = await load(path)
+    if item is not None and await file_available(path):
+        return item
+
+    old = Path(path)
+    lib = library_for(path)
+    if not lib or ".." in old.parts:
+        return missing_page(request)
+
+    folder_link = path.endswith("/") or (
+        old.suffix.lower() not in VIDEO_EXTENSIONS
+        and not redirect.EPISODE.search(old.name)
+    )
+    if old in map(Path, lib.paths):
+        return RedirectResponse(f"/library/{lib.slug}", 302)
+
+    async def matches() -> list[queries.LibraryRow]:
+        rows = await ordered_library_rows(lib)
+        return await asyncio.to_thread(
+            redirect.candidates,
+            old,
+            rows,
+            lib.paths,
+            folder_link=folder_link,
+            verify_disk=bool(scanner.tasks),
+        )
+
+    rows = await matches()
+    if not rows and scanner.tasks:
+        await scanner.reconcile_once()
+        item = await load(path)
+        if item is not None and await file_available(path):
+            return item
+        rows = await matches()
+    if len(rows) == 1:
+        return RedirectResponse(f"{request.url.path}?path={quote(rows[0].path)}", 302)
+    return templates.TemplateResponse(
+        request,
+        "missing.html",
+        {
+            "libraries": libraries(),
+            "current_slug": lib.slug,
+            "lib": lib,
+            "old": old.name,
+            "candidates": [
+                {
+                    "path": row.path,
+                    "file_path": views.display_path(row.path, {lib.label: lib.paths}),
+                    "title": fmt.format_display_title(
+                        row.path, row.plex_title, row.plex_show_title
+                    ),
+                    "edition": views.grid_edition(row),
+                    "year": views.grid_year(row),
+                }
+                for row in rows
+            ],
+            "route": request.url.path,
+        },
+        status_code=200 if rows else 404,
+    )
+
+
+async def file_available(path: str) -> bool:
+    return not scanner.tasks or await asyncio.to_thread(Path(path).is_file)
+
+
 @app.get("/item", response_class=HTMLResponse, include_in_schema=False)
-async def item_detail(request: Request, path: str) -> HTMLResponse:
-    pm = await queries.load_path_media(path)
-    if pm is None:
-        raise HTTPException(status_code=404, detail=f"no record for {path}")
+async def item_detail(request: Request, path: str) -> Response:
+    pm = await load_or_recover(request, path, queries.load_path_media)
+    if isinstance(pm, Response):
+        return pm
     lib = library_for(path)
     nav = await detail_nav(lib, path)
 
@@ -396,10 +484,10 @@ async def mediainfo_report(path: str) -> dict:
 
 
 @app.get("/item/mediainfo", response_class=HTMLResponse, include_in_schema=False)
-async def item_mediainfo(request: Request, path: str) -> HTMLResponse:
-    mf = await queries.get(path)
-    if mf is None:
-        raise HTTPException(status_code=404, detail=f"no record for {path}")
+async def item_mediainfo(request: Request, path: str) -> Response:
+    mf = await load_or_recover(request, path, queries.get)
+    if isinstance(mf, Response):
+        return mf
     paths = [mf.path, *await extra_paths(mf.path)]
     report, *extras = await asyncio.gather(*map(mediainfo_report, paths))
     plex_item = await queries.get_plex_item_by_local_path(mf.path)
