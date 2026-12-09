@@ -5,10 +5,11 @@ import json
 import unicodedata
 from collections.abc import AsyncIterator
 from pathlib import Path
+from threading import Lock
 from typing import Annotated, Any, overload
 from uuid import uuid4
 
-from fastapi import APIRouter, Body, File, HTTPException, Response
+from fastapi import APIRouter, BackgroundTasks, Body, File, HTTPException, Response
 from fastapi.responses import StreamingResponse
 from pydantic import (
     BaseModel,
@@ -18,7 +19,7 @@ from pydantic import (
     field_validator,
 )
 
-from usharr import aspect_ratio, models, plex, probers, queries
+from usharr import arr, aspect_ratio, models, plex, probers, queries
 from usharr.config import get_config
 from usharr.scanner import SOURCE_SUFFIX, ScanRequest, scanner
 
@@ -279,13 +280,27 @@ class NoteUpdate(BaseModel):
     text: str
 
 
+_note_write_lock = Lock()
+
+
+def write_note(path: Path, text: str) -> bool:
+    """Report creation once even when concurrent requests save the same note."""
+    with _note_write_lock:
+        created = bool(text) and not path.exists()
+        write_sidecar(path, text)
+        return created
+
+
 @api.put("/note/{file_path:path}", status_code=204)
-async def put_note(file_path: str, update: Annotated[NoteUpdate, Body()]) -> None:
+async def put_note(
+    file_path: str, update: Annotated[NoteUpdate, Body()], background: BackgroundTasks
+) -> None:
     path = await lookup_path(file_path)
     if not await asyncio.to_thread(path.is_file):
         raise HTTPException(status_code=404, detail="video file is missing")
     text = update.text if update.text.strip() else ""
-    await asyncio.to_thread(write_sidecar, path.with_suffix(".note"), text)
+    if await asyncio.to_thread(write_note, path.with_suffix(".note"), text):
+        background.add_task(arr.rescan_for_note, path)
 
 
 @api.post("/task/scan")

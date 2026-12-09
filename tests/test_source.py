@@ -12,7 +12,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from usharr import api, database, queries, scanner, views
+from usharr import api, arr, database, queries, scanner, views
 from usharr import app as web
 from usharr import format as fmt
 from usharr.config import Config
@@ -219,18 +219,47 @@ def test_put_writes_replaces_and_deletes(put, tmp_path: Path):
     assert lib_files(tmp_path) == {video: b"x"}
 
 
-def test_note_lifecycle(put, tmp_path: Path):
+@pytest.mark.parametrize(
+    ("service", "lookup", "command", "id_field"),
+    [
+        ("radarr", "movie_for_local_path", "RescanMovie", "movieId"),
+        ("sonarr", "series_for_local_path", "RescanSeries", "seriesId"),
+    ],
+)
+def test_note_lifecycle(
+    put, tmp_path: Path, monkeypatch, service, lookup, command, id_field
+):
+    config = Config.model_validate(
+        {service: {"url": "http://arr/base/", "api_key": "key"}}
+    )
+    monkeypatch.setattr(arr, "get_config", lambda: config)
+    match = mock.AsyncMock(return_value=mock.Mock(id=42))
+    monkeypatch.setattr(queries, lookup, match)
+    post = mock.AsyncMock(return_value=mock.Mock())
+    monkeypatch.setattr(arr.http, "client", lambda: mock.Mock(post=post))
     video = tmp_path / "lib" / "Film (2004) Bluray-1080p.mkv"
     note = video.with_suffix(".note")
     text = "  Source — UHD\n\nCredits & subtitles.\n"
     assert put({"text": text}, kind="note") == (204, None)
     assert note.read_text() == text
     assert web.read_note(str(video)) == text
+    match.assert_awaited_once_with(str(video))
+    post.assert_awaited_once_with(
+        "http://arr/base/api/v3/command",
+        headers={"X-Api-Key": "key"},
+        json={"name": command, id_field: 42},
+        timeout=30.0,
+    )
+    assert put({"text": "Edited"}, kind="note") == (204, None)
     note.write_text("Externally edited")
     assert web.read_note(str(video)) == "Externally edited"
     assert put({"text": "\t\n "}, kind="note") == (204, None)
     assert not note.exists()
     assert web.read_note(str(video)) == ""
+    assert post.await_count == 1
+    assert put({"text": text}, kind="note") == (204, None)
+    assert post.await_count == 2
+    note.unlink()
     video.unlink()
     assert put({"text": text}, kind="note")[0] == 404
     assert not note.exists()

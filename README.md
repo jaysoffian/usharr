@@ -60,7 +60,7 @@ The detail pages contain sections for video, audio, subtitles and aspect ratio.
 
 #### Notes
 
-Click the note icon after a file’s size to read or edit free-form text. A plus marks an empty note. Text lines indicate a saved note. Saving writes a UTF-8 sidecar beside the video (for example, `Movie.note` for `Movie.mkv`). Saving blank text removes it. Usharr reads notes from disk when the detail page opens, including for extras. Read-only libraries display existing notes.
+Click the note icon after a file’s size to read or edit free-form text. A plus marks an empty note. Text lines indicate a saved note. Saving writes a UTF-8 sidecar beside the video (for example, `Movie.note` for `Movie.mkv`). Saving blank text removes it. Usharr reads notes from disk when the detail page opens, including for extras. Read-only libraries display existing notes. When Usharr creates a note, it asks Radarr to rescan the matched movie or Sonarr to rescan the matched series so it can discover the sidecar. Editing or deleting a note skips the rescan.
 
 #### Source
 
