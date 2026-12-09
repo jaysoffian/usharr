@@ -286,6 +286,26 @@ def read_note(video_path: str) -> str | None:
     return text if text.strip() else ""
 
 
+def read_nfo(video_path: str) -> str | None:
+    preview_limit = 1024 * 1024
+    path = Path(video_path).with_suffix(".nfo-orig")
+    try:
+        if not stat.S_ISREG(path.lstat().st_mode):
+            return None
+        with path.open("rb") as f:
+            data = f.read(preview_limit + 1)
+    except OSError:
+        return None
+    truncated = len(data) > preview_limit
+    if truncated:
+        data = data[:-1]
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = data.decode("cp437")
+    return text + "\n[Preview truncated]" if truncated else text
+
+
 async def can_edit_sidecars(video_path: str) -> bool:
     directory = Path(video_path).parent
     # The trailing /. also requires the parent to resolve to a directory.
@@ -304,6 +324,7 @@ async def gather_extras(path: str) -> list[dict]:
                 "file_path": views.display_path(ep, get_config().library),
                 "can_edit_sidecars": await can_edit_sidecars(ep),
                 "note": await asyncio.to_thread(read_note, ep),
+                "nfo": await asyncio.to_thread(read_nfo, ep),
                 "mi": pm.mediainfo,
                 "ar": pm.aspect_ratio,
                 "audio": pm.audio,
@@ -450,6 +471,7 @@ async def item_detail(request: Request, path: str) -> Response:
             "file_path": views.display_path(path, config.library),
             "can_edit_sidecars": await can_edit_sidecars(path),
             "note": await asyncio.to_thread(read_note, path),
+            "nfo": await asyncio.to_thread(read_nfo, path),
             "mi": mi,
             "ar": ar,
             "audio": audio_rows,

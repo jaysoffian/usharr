@@ -396,6 +396,8 @@ def test_detail_page_renders_sources(tmp_path: Path, monkeypatch: pytest.MonkeyP
     for video in (linked, hostile, bare):
         video.parent.mkdir(parents=True)
     hostile.with_suffix(".note").write_text(HOSTILE)
+    hostile.with_suffix(".nfo-orig").write_text(HOSTILE)
+    linked.with_suffix(".nfo-orig").write_bytes("╔═╗".encode("cp437"))
     sources = {
         linked: "https://archive.org/details/x?a=1&b=2",
         hostile: HOSTILE,
@@ -446,10 +448,12 @@ def test_detail_page_renders_sources(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert 'data-source="https://archive.org/details/x?a=1&amp;b=2"' in page
     assert 'aria-label="Edit source" title="Edit source"' in page
     assert edit_targets(page) == [api_url(linked)]
+    assert 'data-nfo="╔═╗"' in page
 
     page = html[hostile]
     escaped = "&lt;script&gt;alert(&#34;x&#34;)&lt;/script&gt; &#39;quoted&#39;"
-    assert f'data-note="{escaped}"' in page
+    assert page.index(f'data-note="{escaped}"') < page.index(f'data-nfo="{escaped}"')
+    assert "data-nfo=" not in html[bare]
     assert "M16 13H8" in page
     assert "M17 16v6" in html[bare]
     assert 'data-note=""' in html[bare]

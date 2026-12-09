@@ -247,6 +247,8 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 #confirm-dialog .dialog-body { margin: 0 0 16px; color: var(--fg-dim); white-space: pre-line; }
 :is(#confirm-dialog, .sidecar-dialog) .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .sidecar-dialog { width: 520px; max-width: calc(100vw - 32px); }
+#nfo-dialog { width: max-content; }
+#nfo-dialog pre { overflow: auto; max-height: 65vh; font-size: 0.75rem; }
 .sidecar-dialog textarea { resize: vertical; }
 .sidecar-dialog :is(input, textarea) {
   display: block;
@@ -861,7 +863,7 @@ table.kv td { padding: 3px 0; }
   max-width: 100cqw;
 }
 .provenance .file-size { white-space: nowrap; }
-.provenance :is(.source-edit, .note-edit) {
+.provenance :is(.source-edit, .note-edit, .nfo-view) {
   vertical-align: -0.2em;
   background: none;
   border: 0;
@@ -869,9 +871,9 @@ table.kv td { padding: 3px 0; }
   font: inherit;
   cursor: pointer;
 }
-.provenance :is(.source-edit, .note-edit) svg { display: block; }
-.provenance :is(.source-edit, .note-edit):hover { color: var(--accent); }
-.provenance :is(.source-edit, .note-edit):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.provenance :is(.source-edit, .note-edit, .nfo-view) svg { display: block; }
+.provenance :is(.source-edit, .note-edit, .nfo-view):hover { color: var(--accent); }
+.provenance :is(.source-edit, .note-edit, .nfo-view):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 table.kv .subtle, table.ars-table .subtle, .provenance .subtle {
   color: var(--fg-dim);
   font-size: 0.71875rem;

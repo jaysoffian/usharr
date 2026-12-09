@@ -123,7 +123,7 @@
 </div>
 {% endmacro %}
 
-{% macro provenance(mf, mi, file_path, editable, note) %}
+{% macro provenance(mf, mi, file_path, editable, note, nfo) %}
 <div class="provenance">
   <div class="path">{% set folder, slash, name = file_path.rpartition('/') %}{% if slash %}<code>{{ folder }}/</code>{% endif %}<span><code>{{ name }}</code> <span class="subtle file-size">({{ mf.size_bytes|filesizeformat|replace('kB', 'KB') }})</span>
     {% if note or (editable and note is not none) %}
@@ -141,6 +141,13 @@
         <path d="M14 19h6"/>
         <path d="M17 16v6"/>
         {% endif %}
+      </svg>
+    </button>
+    {% endif %}
+    {% if nfo is defined and nfo is not none %}
+    <button type="button" class="nfo-view subtle" title="Info" aria-label="Info" aria-haspopup="dialog" data-nfo="{{ nfo }}">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-9v.01"/>
       </svg>
     </button>
     {% endif %}</span></div>
@@ -218,7 +225,7 @@
       </ul>
     </div>
   </div>
-  {{ provenance(mf, mi, file_path, can_edit_sidecars, note) }}
+  {{ provenance(mf, mi, file_path, can_edit_sidecars, note, nfo) }}
 </header>
 
 {{ item_grid(mf, mi, ar, audio, subtitle, sub_exts, aspect_set, duration_str) }}
@@ -227,7 +234,7 @@
 <hr class="extra-sep">
 <header class="extra-head">
   <h2>{{ e.display_title }}{% if e.edition %} <span class="edition">{{ e.edition }}</span>{% endif %}{% if e.year %} <span class="year">({{ e.year }})</span>{% endif %}</h2>
-  {{ provenance(e.mf, e.mi, e.file_path, e.can_edit_sidecars, e.note) }}
+  {{ provenance(e.mf, e.mi, e.file_path, e.can_edit_sidecars, e.note, e.nfo) }}
 </header>
 {{ item_grid(e.mf, e.mi, e.ar, e.audio, e.subtitle, e.sub_exts, e.aspect_set, e.duration_str, 'h3') }}
 {% endfor %}
@@ -250,7 +257,19 @@
 </dialog>
 {% endfor %}
 
+<dialog class="sidecar-dialog" id="nfo-dialog" aria-label="Info">
+  <pre tabindex="0"></pre>
+  <form method="dialog" class="dialog-actions"><button autofocus>Close</button></form>
+</dialog>
+
 <script>
+document.querySelectorAll('.nfo-view').forEach(function(btn) {
+  const dialog = document.getElementById('nfo-dialog');
+  btn.addEventListener('click', function() {
+    dialog.querySelector('pre').textContent = btn.dataset.nfo;
+    dialog.showModal();
+  });
+});
 ['source', 'note'].forEach(function(kind) {
   const dialog = document.getElementById(kind + '-dialog');
   const form = dialog.querySelector('form');
