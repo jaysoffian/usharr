@@ -328,6 +328,8 @@ make serve                # uvicorn against a read-only copy of usharr.db
 mise x -- prek -a         # run all pre-commit checks
 ```
 
+Please follow https://cbea.ms/git-commit/ for commit messages.
+
 ## License
 
 [MIT](./LICENSE)
