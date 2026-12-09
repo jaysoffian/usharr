@@ -26,6 +26,8 @@ class ShowHeader:
     display_title: str
     show_title: str
     plex_year: int | None
+    show_rating_key: str | None = None
+    series: models.Series | None = None
     season_count: int = 0
     episode_count: int = 0
     size_bytes: int = 0
@@ -99,16 +101,6 @@ def aspects(r: queries.LibraryRow) -> tuple[list[dict], bool]:
 # --- grid link helpers (take the request context the page resolves) --------
 
 
-def plex_url(
-    plex: models.PlexItem | None, server_url: str | None, machine_id: str | None
-) -> str | None:
-    return fmt.plex_deeplink(server_url, machine_id, plex.rating_key if plex else None)
-
-
-def tautulli_url(plex: models.PlexItem | None, base: str | None) -> str | None:
-    return fmt.tautulli_deeplink(base, plex.rating_key if plex else None)
-
-
 def bazarr_url(
     movie: models.Movie | None, series: models.Series | None, config: Config
 ) -> str | None:
@@ -166,6 +158,10 @@ def group_tv_rows(episode_rows: list[queries.LibraryRow]) -> list[GridRow]:
             )
             out.append(season_header)
             show_header.season_count += 1
+        if not show_header.show_rating_key and r.plex:
+            show_header.show_rating_key = r.plex.show_rating_key
+        if show_header.series is None and r.series and r.series.title_slug:
+            show_header.series = r.series
         show_header.episode_count += 1
         show_header.size_bytes += r.video.size_bytes
         season_header.episode_count += 1

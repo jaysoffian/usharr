@@ -46,6 +46,7 @@ class LibMetadata(Model):
     type: str = ""
     title: str = ""
     year: int | None = None
+    show_rating_key: str | None = Field(default=None, alias="grandparentRatingKey")
     grandparent_title: str | None = Field(default=None, alias="grandparentTitle")
     parent_index: int | None = Field(default=None, alias="parentIndex")
     index: int | None = None
@@ -65,6 +66,7 @@ class LibMetadata(Model):
             item_type=self.type or "movie",
             title=self.title or None,
             year=self.year,
+            show_rating_key=self.show_rating_key,
             show_title=self.grandparent_title,
             season_number=self.parent_index,
             episode_number=self.index,

@@ -45,7 +45,7 @@ Title gets an edition badge when the filename carries an `{edition-NAME}` tag; y
 
 A warning icon beside a title indicates a MediaInfo scan failure. When aspect-ratio analysis fails, the AR column shows a muted “n/a” with the reason on hover or keyboard focus. The detail page shows the reason beside the affected information.
 
-TV libraries roll episodes up under show + season header rows — click a show header to toggle all of its seasons, click a season header for just that one, or click the table header to flip the whole library.
+TV libraries roll episodes up under show + season header rows — click a show header to toggle all of its seasons, click a season header for just that one, or click the table header to flip the whole library. Show headers also link to the series in Plex, Tautulli, and Sonarr when available. Clicking an icon opens the series in a new tab. Clicking elsewhere on the row expands or collapses the show.
 
 Files living under a Plex-style extras subfolder (`Extras`, `Interviews`, `Featurettes`, `Deleted Scenes`, `Trailers`, …) are hidden in the table but show up under their parent media item's detail page.
 

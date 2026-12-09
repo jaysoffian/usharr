@@ -1,4 +1,15 @@
 {% extends "base.html" %}
+{% macro service_links(u_plex, u_tautulli, u_sonarr, u_bazarr=none, u_radarr=none) %}
+  {% if u_plex or u_tautulli or u_sonarr or u_bazarr or u_radarr %}
+    <span class="svc-group">
+      {% if u_plex %}<a class="svc svc-plex" href="{{ u_plex }}" target="_blank" rel="noopener" title="Plex" aria-label="Plex"></a>{% endif %}
+      {% if u_tautulli %}<a class="svc svc-tautulli" href="{{ u_tautulli }}" target="_blank" rel="noopener" title="Tautulli" aria-label="Tautulli"></a>{% endif %}
+      {% if u_bazarr %}<a class="svc svc-bazarr" href="{{ u_bazarr }}" target="_blank" rel="noopener" title="Bazarr" aria-label="Bazarr"></a>{% endif %}
+      {% if u_radarr %}<a class="svc svc-radarr" href="{{ u_radarr }}" target="_blank" rel="noopener" title="Radarr" aria-label="Radarr"></a>{% endif %}
+      {% if u_sonarr %}<a class="svc svc-sonarr" href="{{ u_sonarr }}" target="_blank" rel="noopener" title="Sonarr" aria-label="Sonarr"></a>{% endif %}
+    </span>
+  {% endif %}
+{% endmacro %}
 {% block title %}{{ label }} — usharr{% endblock %}
 {% block content %}
 <h1 class="visually-hidden">{{ label }}</h1>
@@ -26,7 +37,13 @@
   {% set L = jump_letters[loop.index0] %}
   {% if r.kind == "show" %}
   <tr class="show-header" data-show-title="{{ r.show_title }}"{% if L %} id="jump-{{ L }}"{% endif %}>
-    <td class="title show-title" colspan="7"><button type="button" class="row-toggle" aria-expanded="true">{{ r.display_title }}<span class="show-counts"> · {{ r.season_count }} season{{ 's' if r.season_count != 1 else '' }} · {{ r.episode_count }} episode{{ 's' if r.episode_count != 1 else '' }} ({{ r.size_bytes|filesizeformat|replace('kB', 'KB') }})</span></button></td>
+    <td class="title show-title" colspan="6">
+      <button type="button" class="row-toggle" aria-expanded="true">{{ r.display_title }}</button>
+      <span class="show-counts"> · {{ r.season_count }} season{{ 's' if r.season_count != 1 else '' }} · {{ r.episode_count }} episode{{ 's' if r.episode_count != 1 else '' }} ({{ r.size_bytes|filesizeformat|replace('kB', 'KB') }})</span>
+    </td>
+    <td class="narrow links show-links">
+      {{ service_links(plex_deeplink(server_url, machine_id, r.show_rating_key), tautulli_deeplink(config.tautulli.url, r.show_rating_key), sonarr_url(r.series, config.sonarr.url)) }}
+    </td>
   </tr>
   {% elif r.kind == "season" %}
   <tr class="season-header" data-show-title="{{ r.show_title }}" data-season-num="{{ r.season_number }}">
@@ -35,8 +52,9 @@
   {% else %}
   {% set sc = sub_chip(r) %}
   {% set ars, truncated = aspects(r) %}
-  {% set u_plex = plex_url(r.plex, server_url, machine_id) %}
-  {% set u_tautulli = tautulli_url(r.plex, config.tautulli.url) %}
+  {% set rating_key = r.plex.rating_key if r.plex else none %}
+  {% set u_plex = plex_deeplink(server_url, machine_id, rating_key) %}
+  {% set u_tautulli = tautulli_deeplink(config.tautulli.url, rating_key) %}
   {% set u_bazarr = bazarr_url(r.movie, r.series, config) %}
   {% set u_radarr = radarr_url(r.movie, config.radarr.url) %}
   {% set u_sonarr = sonarr_url(r.series, config.sonarr.url) %}
@@ -58,13 +76,7 @@
       {% if sc %}<span class="sub-chip">{{ sc.fmt }}{% if sc.sdh %}<span class="sub-sdh">SDH</span>{% endif %}</span>{% endif %}
     </td>
     <td class="narrow links">
-      <span class="svc-group">
-        {% if u_plex %}<a class="svc svc-plex" href="{{ u_plex }}" target="_blank" rel="noopener" title="Plex" aria-label="Plex"></a>{% endif %}
-        {% if u_tautulli %}<a class="svc svc-tautulli" href="{{ u_tautulli }}" target="_blank" rel="noopener" title="Tautulli" aria-label="Tautulli"></a>{% endif %}
-        {% if u_bazarr %}<a class="svc svc-bazarr" href="{{ u_bazarr }}" target="_blank" rel="noopener" title="Bazarr" aria-label="Bazarr"></a>{% endif %}
-        {% if u_radarr %}<a class="svc svc-radarr" href="{{ u_radarr }}" target="_blank" rel="noopener" title="Radarr" aria-label="Radarr"></a>{% endif %}
-        {% if u_sonarr %}<a class="svc svc-sonarr" href="{{ u_sonarr }}" target="_blank" rel="noopener" title="Sonarr" aria-label="Sonarr"></a>{% endif %}
-      </span>
+      {{ service_links(u_plex, u_tautulli, u_sonarr, u_bazarr, u_radarr) }}
     </td>
   </tr>
   {% endif %}
@@ -128,11 +140,18 @@
     headerToggles.forEach(h => {
       h.btn.setAttribute('aria-expanded', String(h.keys.some(k => !collapsed.has(k))));
     });
-    // Reflect fully-collapsed state for CSS (hides non-Title column
-    // labels so the thead reads as a single clickable "Title" band).
+    // Hide labels for columns with no visible content when collapsed.
     const allCollapsed = episodesByKey.size > 0 &&
       [...episodesByKey.keys()].every(k => collapsed.has(k));
-    table.classList.toggle('all-collapsed', allCollapsed);
+    if (allCollapsed !== table.classList.contains('all-collapsed')) {
+      table.classList.toggle('all-collapsed', allCollapsed);
+      for (const row of tbody.querySelectorAll('.show-header')) {
+        const [title, links] = row.cells;
+        title.colSpan = allCollapsed ? 7 : 6;
+        const icons = row.querySelector('.svc-group');
+        if (icons) (allCollapsed ? title : links).append(icons);
+      }
+    }
     if (theadToggle) theadToggle.setAttribute('aria-expanded', String(!allCollapsed));
   }
 

@@ -394,12 +394,11 @@ table.library th {
   font-weight: 400;
   margin-left: 2px;
 }
-/* When every season is collapsed, hide the non-Title column labels
- * — the columns have no content to describe, and the thead reads as
- * a big clickable "Title (...)" band inviting expand-all. */
+/* Collapsed show rows keep everything in the title cell. */
 table.library.all-collapsed thead th:not(:first-child) {
   color: transparent;
 }
+table.library.all-collapsed .show-links { display: none; }
 /* TV libraries: clicking the header row toggles every season open /
  * closed — same mechanic as clicking a show or season header. */
 table.library thead.clickable th { cursor: pointer; }
@@ -711,6 +710,20 @@ table.library .links a { margin-right: 6px; }
 }
 .svc-group .svc { margin: 0; }
 
+.show-title .svc-group {
+  vertical-align: middle;
+  padding: 0;
+  background: none;
+}
+.show-title .svc {
+  background-size: 14px;
+  filter: grayscale(1);
+}
+.show-header .svc:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 /* Detail-nav gets bigger icons and more breathing room. Pill is
  * a shade darker than .bg-alt so it still reads against the page bg. */
 .detail-nav .svc-group {
@@ -914,11 +927,9 @@ pre.err {
   .topbar { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
   .topbar ul.tabs { flex-wrap: wrap; }
 
-  /* Library: drop everything except Title. Show / season header rows
-   * keep their colspan=7 .title td and stay visible as full-width
-   * bands; the all-collapsed thead-toggle still works. */
+  /* Keep the compact title view, with service links on show headers. */
   table.library th:not(:first-child),
-  table.library td:not(.title) { display: none; }
+  table.library td:not(.title):not(.show-links) { display: none; }
 
   /* No letter rail on phones — flicking through the title-only table
    * is fast enough, and the rail's per-letter touch targets are too

@@ -111,8 +111,8 @@ jinja_globals["audio_summary"] = views.audio_summary
 jinja_globals["sub_chip"] = views.sub_chip
 jinja_globals["aspect_error"] = views.aspect_error
 jinja_globals["aspects"] = views.aspects
-jinja_globals["plex_url"] = views.plex_url
-jinja_globals["tautulli_url"] = views.tautulli_url
+jinja_globals["plex_deeplink"] = fmt.plex_deeplink
+jinja_globals["tautulli_deeplink"] = fmt.tautulli_deeplink
 jinja_globals["bazarr_url"] = views.bazarr_url
 jinja_globals["radarr_url"] = views.radarr_url
 jinja_globals["sonarr_url"] = views.sonarr_url
@@ -441,6 +441,7 @@ async def item_detail(request: Request, path: str) -> Response:
     machine_id = await plex.get_machine_identifier()
     server_url = config.plex.url or await plex.get_server_url()
 
+    rating_key = plex_item.rating_key if plex_item else None
     return templates.TemplateResponse(
         request,
         "detail.html",
@@ -464,8 +465,8 @@ async def item_detail(request: Request, path: str) -> Response:
                 plex_item.title if plex_item else None,
                 plex_item.show_title if plex_item else None,
             ),
-            "plex_url": views.plex_url(plex_item, server_url, machine_id),
-            "tautulli_url": views.tautulli_url(plex_item, config.tautulli.url),
+            "plex_url": fmt.plex_deeplink(server_url, machine_id, rating_key),
+            "tautulli_url": fmt.tautulli_deeplink(config.tautulli.url, rating_key),
             "bazarr_url": views.bazarr_url(movie, series, config),
             "radarr_url": views.radarr_url(movie, config.radarr.url),
             "sonarr_url": views.sonarr_url(series, config.sonarr.url),

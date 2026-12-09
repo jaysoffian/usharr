@@ -190,6 +190,7 @@ class PlexItem(Model):
     type: str = Field(db_type="TEXT")
     title: str | None = Field(default=None, db_type="TEXT")
     year: int | None = None
+    show_rating_key: str | None = Field(default=None, db_type="TEXT")
     show_title: str | None = Field(default=None, db_type="TEXT")
     season_number: int | None = None
     episode_number: int | None = None

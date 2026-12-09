@@ -9227,6 +9227,7 @@ class PlexItem(Model):
     type: str
     title: str | None = ...
     year: int | None = ...
+    show_rating_key: str | None = ...
     show_title: str | None = ...
     season_number: int | None = ...
     episode_number: int | None = ...
@@ -9286,6 +9287,17 @@ class PlexItemQuery(Query[PlexItem]):
         season_number__range: tuple[int, int] | list[int] | None = None,
         season_number__in: Iterable[int] | None = None,
         season_number__isnull: bool | None = None,
+        show_rating_key: str | None = None,
+        show_rating_key__exact: str | None = None,
+        show_rating_key__contains: str | None = None,
+        show_rating_key__icontains: str | None = None,
+        show_rating_key__startswith: str | None = None,
+        show_rating_key__istartswith: str | None = None,
+        show_rating_key__endswith: str | None = None,
+        show_rating_key__iendswith: str | None = None,
+        show_rating_key__iexact: str | None = None,
+        show_rating_key__in: Iterable[str] | None = None,
+        show_rating_key__isnull: bool | None = None,
         show_title: str | None = None,
         show_title__exact: str | None = None,
         show_title__contains: str | None = None,
@@ -9400,6 +9412,17 @@ class PlexItemQuery(Query[PlexItem]):
         season_number__range: tuple[int, int] | list[int] | None = None,
         season_number__in: Iterable[int] | None = None,
         season_number__isnull: bool | None = None,
+        show_rating_key: str | None = None,
+        show_rating_key__exact: str | None = None,
+        show_rating_key__contains: str | None = None,
+        show_rating_key__icontains: str | None = None,
+        show_rating_key__startswith: str | None = None,
+        show_rating_key__istartswith: str | None = None,
+        show_rating_key__endswith: str | None = None,
+        show_rating_key__iendswith: str | None = None,
+        show_rating_key__iexact: str | None = None,
+        show_rating_key__in: Iterable[str] | None = None,
+        show_rating_key__isnull: bool | None = None,
         show_title: str | None = None,
         show_title__exact: str | None = None,
         show_title__contains: str | None = None,
@@ -9469,7 +9492,7 @@ class PlexItemQuery(Query[PlexItem]):
         """Exclude objects matching field lookups."""
         ...
 
-    def order_by(self, *fields: Literal["edition", "-edition", "episode_number", "-episode_number", "rating_key", "-rating_key", "season_number", "-season_number", "show_title", "-show_title", "title", "-title", "type", "-type", "video", "-video", "video_path", "-video_path", "year", "-year"] | str) -> PlexItemQuery:
+    def order_by(self, *fields: Literal["edition", "-edition", "episode_number", "-episode_number", "rating_key", "-rating_key", "season_number", "-season_number", "show_rating_key", "-show_rating_key", "show_title", "-show_title", "title", "-title", "type", "-type", "video", "-video", "video_path", "-video_path", "year", "-year"] | str) -> PlexItemQuery:
         """Order results by fields ("?" = random order)."""
         ...
 
@@ -9485,7 +9508,7 @@ class PlexItemQuery(Query[PlexItem]):
         """Return distinct results."""
         ...
 
-    def select(self, *fields: Literal["edition", "episode_number", "rating_key", "season_number", "show_title", "title", "type", "video", "video_path", "year"] | str) -> PlexItemQuery:
+    def select(self, *fields: Literal["edition", "episode_number", "rating_key", "season_number", "show_rating_key", "show_title", "title", "type", "video", "video_path", "year"] | str) -> PlexItemQuery:
         """Select specific fields."""
         ...
 
@@ -9509,7 +9532,7 @@ class PlexItemQuery(Query[PlexItem]):
         """Add computed fields using aggregate functions."""
         ...
 
-    def group_by(self, *fields: Literal["edition", "episode_number", "rating_key", "season_number", "show_title", "title", "type", "video", "video_path", "year"] | str) -> PlexItemQuery:
+    def group_by(self, *fields: Literal["edition", "episode_number", "rating_key", "season_number", "show_rating_key", "show_title", "title", "type", "video", "video_path", "year"] | str) -> PlexItemQuery:
         """Add GROUP BY clause."""
         ...
 
@@ -9517,20 +9540,20 @@ class PlexItemQuery(Query[PlexItem]):
         """Add HAVING clause for filtering grouped results."""
         ...
 
-    def values(self, *fields: Literal["edition", "episode_number", "rating_key", "season_number", "show_title", "title", "type", "video", "video_path", "year"] | str) -> ValuesQuery[PlexItem]:
+    def values(self, *fields: Literal["edition", "episode_number", "rating_key", "season_number", "show_rating_key", "show_title", "title", "type", "video", "video_path", "year"] | str) -> ValuesQuery[PlexItem]:
         """Return dicts instead of models."""
         ...
 
     @overload
-    def values_list(self, field: Literal["edition", "episode_number", "rating_key", "season_number", "show_title", "title", "type", "video", "video_path", "year"] | str, /, *, flat: Literal[True]) -> FlatValuesListQuery[PlexItem]:
+    def values_list(self, field: Literal["edition", "episode_number", "rating_key", "season_number", "show_rating_key", "show_title", "title", "type", "video", "video_path", "year"] | str, /, *, flat: Literal[True]) -> FlatValuesListQuery[PlexItem]:
         ...
 
     @overload
-    def values_list(self, *fields: Literal["edition", "episode_number", "rating_key", "season_number", "show_title", "title", "type", "video", "video_path", "year"] | str, flat: Literal[False] = ...) -> ValuesListQuery[PlexItem]:
+    def values_list(self, *fields: Literal["edition", "episode_number", "rating_key", "season_number", "show_rating_key", "show_title", "title", "type", "video", "video_path", "year"] | str, flat: Literal[False] = ...) -> ValuesListQuery[PlexItem]:
         ...
 
     @overload
-    def values_list(self, *fields: Literal["edition", "episode_number", "rating_key", "season_number", "show_title", "title", "type", "video", "video_path", "year"] | str, flat: bool) -> ValuesListQuery[PlexItem] | FlatValuesListQuery[PlexItem]:
+    def values_list(self, *fields: Literal["edition", "episode_number", "rating_key", "season_number", "show_rating_key", "show_title", "title", "type", "video", "video_path", "year"] | str, flat: bool) -> ValuesListQuery[PlexItem] | FlatValuesListQuery[PlexItem]:
         ...
 
     # Terminal methods (async, execute query)
@@ -9734,6 +9757,17 @@ class PlexItemManager(QueryManager[PlexItem]):
         season_number__range: tuple[int, int] | list[int] | None = None,
         season_number__in: Iterable[int] | None = None,
         season_number__isnull: bool | None = None,
+        show_rating_key: str | None = None,
+        show_rating_key__exact: str | None = None,
+        show_rating_key__contains: str | None = None,
+        show_rating_key__icontains: str | None = None,
+        show_rating_key__startswith: str | None = None,
+        show_rating_key__istartswith: str | None = None,
+        show_rating_key__endswith: str | None = None,
+        show_rating_key__iendswith: str | None = None,
+        show_rating_key__iexact: str | None = None,
+        show_rating_key__in: Iterable[str] | None = None,
+        show_rating_key__isnull: bool | None = None,
         show_title: str | None = None,
         show_title__exact: str | None = None,
         show_title__contains: str | None = None,
@@ -9848,6 +9882,17 @@ class PlexItemManager(QueryManager[PlexItem]):
         season_number__range: tuple[int, int] | list[int] | None = None,
         season_number__in: Iterable[int] | None = None,
         season_number__isnull: bool | None = None,
+        show_rating_key: str | None = None,
+        show_rating_key__exact: str | None = None,
+        show_rating_key__contains: str | None = None,
+        show_rating_key__icontains: str | None = None,
+        show_rating_key__startswith: str | None = None,
+        show_rating_key__istartswith: str | None = None,
+        show_rating_key__endswith: str | None = None,
+        show_rating_key__iendswith: str | None = None,
+        show_rating_key__iexact: str | None = None,
+        show_rating_key__in: Iterable[str] | None = None,
+        show_rating_key__isnull: bool | None = None,
         show_title: str | None = None,
         show_title__exact: str | None = None,
         show_title__contains: str | None = None,
@@ -9917,20 +9962,20 @@ class PlexItemManager(QueryManager[PlexItem]):
         """Exclude objects matching field lookups."""
         ...
 
-    def values(self, *fields: Literal["edition", "episode_number", "rating_key", "season_number", "show_title", "title", "type", "video", "video_path", "year"] | str) -> ValuesQuery[PlexItem]:
+    def values(self, *fields: Literal["edition", "episode_number", "rating_key", "season_number", "show_rating_key", "show_title", "title", "type", "video", "video_path", "year"] | str) -> ValuesQuery[PlexItem]:
         """Return dicts instead of models."""
         ...
 
     @overload
-    def values_list(self, field: Literal["edition", "episode_number", "rating_key", "season_number", "show_title", "title", "type", "video", "video_path", "year"] | str, /, *, flat: Literal[True]) -> FlatValuesListQuery[PlexItem]:
+    def values_list(self, field: Literal["edition", "episode_number", "rating_key", "season_number", "show_rating_key", "show_title", "title", "type", "video", "video_path", "year"] | str, /, *, flat: Literal[True]) -> FlatValuesListQuery[PlexItem]:
         ...
 
     @overload
-    def values_list(self, *fields: Literal["edition", "episode_number", "rating_key", "season_number", "show_title", "title", "type", "video", "video_path", "year"] | str, flat: Literal[False] = ...) -> ValuesListQuery[PlexItem]:
+    def values_list(self, *fields: Literal["edition", "episode_number", "rating_key", "season_number", "show_rating_key", "show_title", "title", "type", "video", "video_path", "year"] | str, flat: Literal[False] = ...) -> ValuesListQuery[PlexItem]:
         ...
 
     @overload
-    def values_list(self, *fields: Literal["edition", "episode_number", "rating_key", "season_number", "show_title", "title", "type", "video", "video_path", "year"] | str, flat: bool) -> ValuesListQuery[PlexItem] | FlatValuesListQuery[PlexItem]:
+    def values_list(self, *fields: Literal["edition", "episode_number", "rating_key", "season_number", "show_rating_key", "show_title", "title", "type", "video", "video_path", "year"] | str, flat: bool) -> ValuesListQuery[PlexItem] | FlatValuesListQuery[PlexItem]:
         ...
 
     def distinct(self, distinct: bool = True) -> PlexItemQuery:
@@ -9953,7 +9998,7 @@ class PlexItemManager(QueryManager[PlexItem]):
         """Add FOR SHARE lock to query."""
         ...
 
-    def order_by(self, *fields: Literal["edition", "-edition", "episode_number", "-episode_number", "rating_key", "-rating_key", "season_number", "-season_number", "show_title", "-show_title", "title", "-title", "type", "-type", "video", "-video", "video_path", "-video_path", "year", "-year"] | str) -> PlexItemQuery:
+    def order_by(self, *fields: Literal["edition", "-edition", "episode_number", "-episode_number", "rating_key", "-rating_key", "season_number", "-season_number", "show_rating_key", "-show_rating_key", "show_title", "-show_title", "title", "-title", "type", "-type", "video", "-video", "video_path", "-video_path", "year", "-year"] | str) -> PlexItemQuery:
         """Order results by fields ("?" = random order)."""
         ...
 
@@ -10018,6 +10063,17 @@ class PlexItemManager(QueryManager[PlexItem]):
         season_number__range: tuple[int, int] | list[int] | None = None,
         season_number__in: Iterable[int] | None = None,
         season_number__isnull: bool | None = None,
+        show_rating_key: str | None = None,
+        show_rating_key__exact: str | None = None,
+        show_rating_key__contains: str | None = None,
+        show_rating_key__icontains: str | None = None,
+        show_rating_key__startswith: str | None = None,
+        show_rating_key__istartswith: str | None = None,
+        show_rating_key__endswith: str | None = None,
+        show_rating_key__iendswith: str | None = None,
+        show_rating_key__iexact: str | None = None,
+        show_rating_key__in: Iterable[str] | None = None,
+        show_rating_key__isnull: bool | None = None,
         show_title: str | None = None,
         show_title__exact: str | None = None,
         show_title__contains: str | None = None,
@@ -10134,6 +10190,17 @@ class PlexItemManager(QueryManager[PlexItem]):
         season_number__range: tuple[int, int] | list[int] | None = None,
         season_number__in: Iterable[int] | None = None,
         season_number__isnull: bool | None = None,
+        show_rating_key: str | None = None,
+        show_rating_key__exact: str | None = None,
+        show_rating_key__contains: str | None = None,
+        show_rating_key__icontains: str | None = None,
+        show_rating_key__startswith: str | None = None,
+        show_rating_key__istartswith: str | None = None,
+        show_rating_key__endswith: str | None = None,
+        show_rating_key__iendswith: str | None = None,
+        show_rating_key__iexact: str | None = None,
+        show_rating_key__in: Iterable[str] | None = None,
+        show_rating_key__isnull: bool | None = None,
         show_title: str | None = None,
         show_title__exact: str | None = None,
         show_title__contains: str | None = None,
@@ -10251,6 +10318,17 @@ class PlexItemManager(QueryManager[PlexItem]):
         season_number__range: tuple[int, int] | list[int] | None = None,
         season_number__in: Iterable[int] | None = None,
         season_number__isnull: bool | None = None,
+        show_rating_key: str | None = None,
+        show_rating_key__exact: str | None = None,
+        show_rating_key__contains: str | None = None,
+        show_rating_key__icontains: str | None = None,
+        show_rating_key__startswith: str | None = None,
+        show_rating_key__istartswith: str | None = None,
+        show_rating_key__endswith: str | None = None,
+        show_rating_key__iendswith: str | None = None,
+        show_rating_key__iexact: str | None = None,
+        show_rating_key__in: Iterable[str] | None = None,
+        show_rating_key__isnull: bool | None = None,
         show_title: str | None = None,
         show_title__exact: str | None = None,
         show_title__contains: str | None = None,
@@ -10368,6 +10446,17 @@ class PlexItemManager(QueryManager[PlexItem]):
         season_number__range: tuple[int, int] | list[int] | None = None,
         season_number__in: Iterable[int] | None = None,
         season_number__isnull: bool | None = None,
+        show_rating_key: str | None = None,
+        show_rating_key__exact: str | None = None,
+        show_rating_key__contains: str | None = None,
+        show_rating_key__icontains: str | None = None,
+        show_rating_key__startswith: str | None = None,
+        show_rating_key__istartswith: str | None = None,
+        show_rating_key__endswith: str | None = None,
+        show_rating_key__iendswith: str | None = None,
+        show_rating_key__iexact: str | None = None,
+        show_rating_key__in: Iterable[str] | None = None,
+        show_rating_key__isnull: bool | None = None,
         show_title: str | None = None,
         show_title__exact: str | None = None,
         show_title__contains: str | None = None,
@@ -10543,6 +10632,7 @@ class PlexItemManager(QueryManager[PlexItem]):
         episode_number: int | None = None,
         rating_key: str | None = None,
         season_number: int | None = None,
+        show_rating_key: str | None = None,
         show_title: str | None = None,
         title: str | None = None,
         type: str | None = None,
