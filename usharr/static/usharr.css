@@ -908,11 +908,16 @@ pre.err {
 /* Phone overrides — sits under the 900px detail-grid breakpoint, so
  * tablets still get the full desktop layout. */
 @media (max-width: 600px) {
-  /* Topbar wraps onto a second row when brand + library tabs + actions
-   * outgrow the viewport. The JS ResizeObserver republishes
-   * --topbar-h, so the sticky chain follows the new height. */
-  .topbar { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
-  .topbar ul.tabs { flex-wrap: wrap; }
+  /* Topbar: the tabs sit close together so four fit on one row beside
+   * the brand and theme buttons. Each tab is its own flex item, so
+   * when they outgrow the row the last ones wrap with the theme
+   * button. The JS ResizeObserver republishes --topbar-h, so the
+   * sticky chain follows the new height. */
+  .topbar { flex-wrap: wrap; gap: 4px; padding: 8px 12px; }
+  .topbar ul.tabs { display: contents; }
+  .topbar ul.tabs li a { padding: 6px 5px; }
+  .topbar .spacer { display: none; }
+  #theme-toggle { margin-left: auto; }
 
   /* Keep the compact title view, with service links on show headers. */
   table.library th:not(:first-child),
