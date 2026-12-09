@@ -318,7 +318,7 @@ document.querySelectorAll('.nfo-view').forEach(function(btn) {
   function go(p) {
     if (p) window.location = '/item?path=' + encodeURIComponent(p);
   }
-  // Replace the hidden Prev/Next buttons on phones with horizontal swipes.
+  // Horizontal swipes step by episode on phones.
   const phone = window.matchMedia('(max-width: 600px)');
   const main = document.querySelector('main');
   const overlays = 'dialog:modal, .menu-items:not([hidden])';

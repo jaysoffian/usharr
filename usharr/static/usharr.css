@@ -929,8 +929,6 @@ pre.err {
   .detail-poster { display: none; }
   .detail-top:has(.detail-poster) .detail-top-main { padding-right: 0; }
 
-  /* Detail nav: swipes replace the step buttons. */
-  .detail-nav > .nav-steps { display: none; }
   .mi-badges { flex-wrap: wrap; }
 
   /* Touch target ≥ 44px on phones for the menu trigger; menu items
