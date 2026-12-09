@@ -134,10 +134,8 @@ code {
 .menu { position: relative; }
 .menu-btn { font-size: 0.875rem; line-height: 1; padding: 4px 10px; }
 /* Icon-only buttons: no box, no border, just the SVG. Higher-specificity
- * selectors because .topbar button / .btn otherwise paint a background. */
-.topbar .icon-btn,
-.detail-nav .icon-btn,
-.detail-head .icon-btn {
+ * selector because .topbar button otherwise paints a background. */
+.topbar .icon-btn {
   background: transparent;
   border: none;
   padding: 4px 8px;
@@ -147,9 +145,7 @@ code {
   align-items: center;
   justify-content: center;
 }
-.topbar .icon-btn:hover,
-.detail-nav .icon-btn:hover,
-.detail-head .icon-btn:hover {
+.topbar .icon-btn:hover {
   background: transparent;
   color: var(--accent);
 }
@@ -618,69 +614,26 @@ table.library .links a { margin-right: 6px; }
    * the topbar to avoid a row-flash gap); add the gap back here. */
   margin: 16px 0 16px;
 }
-/* Split-button nav (TV episodes): Prev/Next button joined with a
- * kebab that opens a menu of season/show jumps. */
-.nav-split {
+/* Step buttons in one segmented box: one chevron per episode, two per
+ * season, three per show. */
+.nav-steps {
   display: inline-flex;
-  align-items: stretch;
-}
-.nav-split-prev > .btn {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-  border-right: none;
-}
-.nav-split-next > .btn {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-  border-left: none;
-}
-.nav-split > .nav-kebab {
-  background: var(--bg);
   border: 1px solid var(--border);
-  color: var(--fg-dim);
-  padding: 0 6px;
-  cursor: pointer;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.nav-step {
   display: inline-flex;
   align-items: center;
-  font: inherit;
-}
-.nav-split-prev > .nav-kebab {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-}
-.nav-split-next > .nav-kebab {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-/* Color-only hover for the split-button: text/icon goes accent, the
- * border stays neutral. Border-color coordination across two halves
- * always reads weird at the shared vertical edge. */
-.nav-split > .btn:hover,
-.nav-split > .nav-kebab:hover {
-  color: var(--accent);
-  border-color: var(--border);
-}
-.nav-split .menu-items { min-width: 12em; }
-/* Prev's kebab sits near the left edge of the nav — align the menu
- * flush-left from the kebab so it doesn't spill off-screen. */
-.nav-split-prev .menu-items { left: 0; right: auto; }
-.nav-split .menu-items a,
-.nav-split .menu-items span.disabled {
-  display: block;
-  padding: 6px 12px;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
   color: var(--fg);
-  text-decoration: none;
 }
-.nav-split .menu-items a:hover {
-  background: var(--bg-row-hover);
-  color: var(--accent);
-  text-decoration: none;
-}
-.nav-split .menu-items span.disabled {
-  color: var(--fg-dim);
-  cursor: default;
-  opacity: 0.55;
-}
+.nav-step + .nav-step { border-left: 1px solid var(--border); }
+a.nav-step:hover { background: var(--bg-row-hover); color: var(--accent); text-decoration: none; }
+.nav-step.disabled { color: var(--fg-dim); opacity: 0.45; }
 
 .detail-head {
   padding-bottom: 14px;
@@ -885,7 +838,8 @@ table.kv td { padding: 3px 0; }
  * of the header, where a minimum-width table in the right-hand column
  * ends; otherwise the filename drops to its own line, where it may run the
  * full width. */
-.detail-head, .extra-head { container-type: inline-size; }
+/* The main item measures against the full header, poster space included. */
+.detail-top, .extra-head { container-type: inline-size; }
 .provenance .path { max-width: calc(75cqw + 8px); }
 .provenance .path code { font-size: inherit; }
 .provenance .path > * {
@@ -975,22 +929,14 @@ pre.err {
   .detail-poster { display: none; }
   .detail-top:has(.detail-poster) .detail-top-main { padding-right: 0; }
 
-  /* Detail nav: hide Prev/Next (and the TV split-button kebabs). */
-  .detail-nav > .btn,
-  .detail-nav > .nav-split { display: none; }
+  /* Detail nav: swipes replace the step buttons. */
+  .detail-nav > .nav-steps { display: none; }
   .mi-badges { flex-wrap: wrap; }
 
-  /* Hide nav-split kebabs (Prev/Next "more options"); their sibling
-   * Prev/Next btns are already hidden above, so the kebabs would be
-   * orphaned. The brand-menu and the per-item detail kebab stay — see
-   * the touch-target bumps below. */
-  .detail-nav > .menu { display: none; }
-
-  /* Touch targets ≥ 44px on phones. The brand and title kebab are the
-   * two surviving menu triggers; menu items themselves get more
-   * vertical padding so a thumb-tap doesn't catch the wrong row. */
-  .topbar .brand,
-  .detail-head .menu-btn { min-width: 44px; min-height: 44px; }
+  /* Touch target ≥ 44px on phones for the menu trigger; menu items
+   * themselves get more vertical padding so a thumb-tap doesn't catch
+   * the wrong row. */
+  .topbar .brand { min-width: 44px; min-height: 44px; }
   .menu-items button { padding: 12px 16px; }
 
   /* Audio/subtitle Title column: drop the desktop cap + break-word.

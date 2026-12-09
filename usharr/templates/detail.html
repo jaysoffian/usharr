@@ -170,37 +170,32 @@
 </div>
 {% endmacro %}
 
-{% macro nav_link(path, label) -%}
-  {% if path %}<a href="/item?path={{ path|urlencode }}">{{ label }}</a>{% else %}<span class="disabled">{{ label }}</span>{% endif %}
+{% macro nav_step(path, label, forward, chevrons) -%}
+  {% set icon %}<svg aria-hidden="true" viewBox="0 0 {{ 10 + 6 * chevrons }} 24" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{% for i in range(chevrons) %}<path d="{{ 'M%d 6l6 6-6 6' % (5 + 6 * i) if forward else 'M%d 6l-6 6 6 6' % (11 + 6 * i) }}"/>{% endfor %}</svg>{% endset %}
+  {% if path %}<a class="nav-step" href="/item?path={{ path|urlencode }}" title="{{ label }}" aria-label="{{ label }}">{{ icon }}</a>{% else %}<span class="nav-step disabled" title="{{ label }}" aria-label="{{ label }}" aria-disabled="true">{{ icon }}</span>{% endif %}
 {%- endmacro %}
-{% macro nav_kebab(label) -%}
-  <button class="menu-btn nav-kebab" aria-expanded="false" aria-label="{{ label }}"><svg viewBox="0 0 48 48" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="24" cy="12" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="24" cy="36" r="3"/></svg></button>
-{%- endmacro %}
+{% block item_actions %}
+      <li><button data-trigger="/api/task/refresh{{ mf.path|pathencode }}">Refresh Item</button></li>
+      <li><button data-trigger="/api/task/analyze{{ mf.path|pathencode }}">Analyze Item</button></li>
+      <li class="menu-sep" aria-hidden="true"></li>
+{% endblock %}
 {% block content %}
 <div class="detail-top">
 <div class="detail-top-main">
 <nav class="detail-nav">
+  <div class="nav-steps">
   {% if is_episode %}
-  <div class="menu nav-split nav-split-prev">
-    {% if prev_path %}<a class="btn" href="/item?path={{ prev_path|urlencode }}">◀ Prev</a>{% else %}<span class="btn disabled">◀ Prev</span>{% endif %}
-    {{ nav_kebab("More prev options") }}
-    <ul class="menu-items" hidden>
-      <li>{{ nav_link(prev_season_path, "◀ Previous season") }}</li>
-      <li>{{ nav_link(prev_show_path, "◀ Previous show") }}</li>
-    </ul>
-  </div>
-  <div class="menu nav-split nav-split-next">
-    {{ nav_kebab("More next options") }}
-    {% if next_path %}<a class="btn" href="/item?path={{ next_path|urlencode }}">Next ▶</a>{% else %}<span class="btn disabled">Next ▶</span>{% endif %}
-    <ul class="menu-items" hidden>
-      <li>{{ nav_link(next_season_path, "Next season ▶") }}</li>
-      <li>{{ nav_link(next_show_path, "Next show ▶") }}</li>
-    </ul>
-  </div>
+  {{ nav_step(prev_show_path, "Previous show (⌃⇧←)", false, 3) }}
+  {{ nav_step(prev_season_path, "Previous season (⇧←)", false, 2) }}
+  {{ nav_step(prev_path, "Previous episode (←)", false, 1) }}
+  {{ nav_step(next_path, "Next episode (→)", true, 1) }}
+  {{ nav_step(next_season_path, "Next season (⇧→)", true, 2) }}
+  {{ nav_step(next_show_path, "Next show (⌃⇧→)", true, 3) }}
   {% else %}
-  {% if prev_path %}<a class="btn" href="/item?path={{ prev_path|urlencode }}">◀ Prev</a>{% else %}<span class="btn disabled">◀ Prev</span>{% endif %}
-  {% if next_path %}<a class="btn" href="/item?path={{ next_path|urlencode }}">Next ▶</a>{% else %}<span class="btn disabled">Next ▶</span>{% endif %}
+  {{ nav_step(prev_path, "Previous (←)", false, 1) }}
+  {{ nav_step(next_path, "Next (→)", true, 1) }}
   {% endif %}
+  </div>
   <div class="svc-group">
     <a class="svc svc-mediainfo" href="/item/mediainfo?path={{ mf.path|urlencode }}" target="_blank" rel="noopener" title="MediaInfo" aria-label="MediaInfo"></a>
     {% if plex_url %}<a class="svc svc-plex" href="{{ plex_url }}" target="_blank" rel="noopener" title="Plex" aria-label="Plex"></a>{% endif %}
@@ -219,13 +214,6 @@
 <header class="detail-head">
   <div class="title-line">
     <h1>{{ display_title }}{% if edition %} <span class="edition">{{ edition }}</span>{% endif %}{% if year %} <span class="year">({{ year }})</span>{% endif %}</h1>
-    <div class="menu menu-left">
-      <button class="menu-btn icon-btn" aria-expanded="false" aria-label="More actions"><svg viewBox="0 0 48 48" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="24" cy="12" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="24" cy="36" r="3"/></svg></button>
-      <ul class="menu-items" hidden>
-        <li><button data-trigger="/api/task/refresh{{ mf.path|pathencode }}">Refresh</button></li>
-        <li><button data-trigger="/api/task/analyze{{ mf.path|pathencode }}">Analyze</button></li>
-      </ul>
-    </div>
   </div>
   {{ provenance(mf, mi, file_path, can_edit_sidecars, note, nfo) }}
 </header>
@@ -373,12 +361,12 @@ document.querySelectorAll('.nfo-view').forEach(function(btn) {
     if (e.target.closest('input,textarea')) return;
     if (document.querySelector('dialog:modal, .menu-items:not([hidden])')) return;
     if (e.key === 'Escape') { window.location = back; return; }
-    // Shift = jump by season, Alt = jump by show, else = episode.
+    // Shift = jump by season, Ctrl+Shift = jump by show, else = episode.
     if (e.key === 'ArrowLeft') {
-      const t = e.altKey ? prevShow : e.shiftKey ? prevSeason : prev;
+      const t = e.ctrlKey && e.shiftKey ? prevShow : e.shiftKey ? prevSeason : prev;
       if (t) { e.preventDefault(); go(t); }
     } else if (e.key === 'ArrowRight') {
-      const t = e.altKey ? nextShow : e.shiftKey ? nextSeason : next;
+      const t = e.ctrlKey && e.shiftKey ? nextShow : e.shiftKey ? nextSeason : next;
       if (t) { e.preventDefault(); go(t); }
     }
   });

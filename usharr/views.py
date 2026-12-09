@@ -262,40 +262,39 @@ def jump_letter(display_title: str) -> str:
 # --- detail-page prev/next navigation -------------------------------------
 
 
+def season_key(row: queries.LibraryRow) -> tuple[str | None, int | None]:
+    return row.plex_show_title, row.plex_season_number
+
+
 def find_prev_season_path(ordered: list[queries.LibraryRow], i: int) -> str | None:
-    """First episode of the previous season within the same show."""
-    cur_show = ordered[i].plex_show_title
-    cur_season = ordered[i].plex_season_number
-    if cur_show is None or cur_season is None:
+    """First episode of the season before this one, in the previous show
+    when this is a show's first season."""
+    current = season_key(ordered[i])
+    if None in current:
         return None
     j = i - 1
-    while j >= 0 and ordered[j].plex_show_title == cur_show:
-        if ordered[j].plex_season_number != cur_season:
-            # j is the last episode of some earlier season; walk back
-            # to that season's first episode (same sort order as library).
-            prev_season = ordered[j].plex_season_number
-            while j > 0 and (
-                ordered[j - 1].plex_show_title == cur_show
-                and ordered[j - 1].plex_season_number == prev_season
-            ):
-                j -= 1
-            return ordered[j].path
+    while j >= 0 and season_key(ordered[j]) == current:
         j -= 1
-    return None
+    if j < 0:
+        return None
+    previous = season_key(ordered[j])
+    while j > 0 and season_key(ordered[j - 1]) == previous:
+        j -= 1
+    return ordered[j].path
 
 
 def find_next_season_path(ordered: list[queries.LibraryRow], i: int) -> str | None:
-    """First episode of the next season within the same show."""
-    cur_show = ordered[i].plex_show_title
-    cur_season = ordered[i].plex_season_number
-    if cur_show is None or cur_season is None:
+    """First episode of the season after this one, in the next show when
+    this is a show's last season."""
+    current = season_key(ordered[i])
+    if None in current:
         return None
     j = i + 1
-    while j < len(ordered) and ordered[j].plex_show_title == cur_show:
-        if ordered[j].plex_season_number != cur_season:
-            return ordered[j].path
+    while j < len(ordered) and season_key(ordered[j]) == current:
         j += 1
-    return None
+    if j >= len(ordered):
+        return None
+    return ordered[j].path
 
 
 def find_prev_show_path(ordered: list[queries.LibraryRow], i: int) -> str | None:

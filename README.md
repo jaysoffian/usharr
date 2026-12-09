@@ -37,6 +37,8 @@ See https://github.com/jaysoffian/usharr/wiki/Web-UI for screenshots.
 -  **Refresh Library**: Re-run `mediainfo` on every file.
 -  **Analyze Library…**: Re-run `mediainfo` and aspect-ration detecion on every file.
 
+On a detail page the menu starts with **Refresh Item** and **Analyze Item**, which do the same for that page's file alone.
+
 ### Library pages
 
 One page per entry in `library` with a table on each page with one row per media item and the following columns: Title, Year, AR, Video, Audio, Eng Subs, Integrations.
