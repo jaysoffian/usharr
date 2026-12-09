@@ -278,6 +278,45 @@
   function go(p) {
     if (p) window.location = '/item?path=' + encodeURIComponent(p);
   }
+  // Replace the hidden Prev/Next buttons on phones with horizontal swipes.
+  const phone = window.matchMedia('(max-width: 600px)');
+  const main = document.querySelector('main');
+  const overlays = 'dialog:modal, .menu-items:not([hidden])';
+  let swipe = null;
+  main.addEventListener('touchstart', function(e) {
+    swipe = null;
+    if (!phone.matches || e.touches.length !== 1 || document.querySelector(overlays)) return;
+    if (e.target.closest('a, button, input, textarea, select, [contenteditable], dialog')) return;
+    const touch = e.touches[0];
+    // Leave edge swipes to the browser's history navigation.
+    if (touch.clientX < 24 || touch.clientX > window.innerWidth - 24) return;
+    // Track tables can pan horizontally on phones; leave those gestures alone.
+    for (let el = e.target; el; el = el.parentElement) {
+      if (el.scrollWidth > el.clientWidth && /auto|scroll/.test(getComputedStyle(el).overflowX)) return;
+      if (el === main) break;
+    }
+    swipe = {id: touch.identifier, x: touch.clientX, y: touch.clientY, time: performance.now()};
+  }, {passive: true});
+  main.addEventListener('touchmove', function(e) {
+    if (!swipe) return;
+    const touch = e.touches[0];
+    if (e.touches.length !== 1 || touch.identifier !== swipe.id) { swipe = null; return; }
+    const dx = Math.abs(touch.clientX - swipe.x);
+    const dy = Math.abs(touch.clientY - swipe.y);
+    // Once a gesture becomes a vertical scroll, it cannot navigate.
+    if (dy > 12 && dy >= dx) swipe = null;
+  }, {passive: true});
+  main.addEventListener('touchend', function(e) {
+    const start = swipe;
+    swipe = null;
+    if (!start || !phone.matches || e.touches.length || document.querySelector(overlays)) return;
+    const touch = Array.from(e.changedTouches).find(t => t.identifier === start.id);
+    if (!touch || performance.now() - start.time > 700) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 2) go(dx < 0 ? next : prev);
+  }, {passive: true});
+  main.addEventListener('touchcancel', function() { swipe = null; }, {passive: true});
   document.addEventListener('keydown', function(e) {
     if (e.target.closest('input,textarea')) return;
     if (document.querySelector('dialog:modal, .menu-items:not([hidden])')) return;
