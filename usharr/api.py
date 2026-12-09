@@ -284,11 +284,11 @@ _note_write_lock = Lock()
 
 
 def write_note(path: Path, text: str) -> bool:
-    """Report creation once even when concurrent requests save the same note."""
+    """Return whether the write created or removed the note."""
     with _note_write_lock:
-        created = bool(text) and not path.exists()
+        existed = path.exists()
         write_sidecar(path, text)
-        return created
+        return existed != bool(text)
 
 
 @api.put("/note/{file_path:path}", status_code=204)

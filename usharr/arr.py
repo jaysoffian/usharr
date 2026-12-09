@@ -54,6 +54,4 @@ async def rescan_for_note(path: Path) -> None:
             )
             response.raise_for_status()
         except Exception:
-            logger.exception(
-                "Could not request %s for new note beside %s", command, path
-            )
+            logger.exception("Could not request %s for note beside %s", command, path)

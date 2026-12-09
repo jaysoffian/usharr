@@ -251,14 +251,17 @@ def test_note_lifecycle(
         timeout=30.0,
     )
     assert put({"text": "Edited"}, kind="note") == (204, None)
+    assert post.await_count == 1
     note.write_text("Externally edited")
     assert web.read_note(str(video)) == "Externally edited"
     assert put({"text": "\t\n "}, kind="note") == (204, None)
     assert not note.exists()
     assert web.read_note(str(video)) == ""
-    assert post.await_count == 1
-    assert put({"text": text}, kind="note") == (204, None)
     assert post.await_count == 2
+    assert put({"text": ""}, kind="note") == (204, None)
+    assert post.await_count == 2
+    assert put({"text": text}, kind="note") == (204, None)
+    assert post.await_count == 3
     note.unlink()
     video.unlink()
     assert put({"text": text}, kind="note")[0] == 404
