@@ -775,6 +775,7 @@ a.nav-step:hover { background: var(--bg-row-hover); color: var(--accent); text-d
 .detail-nav .svc-group {
   gap: 0;
   padding: 0;
+  margin-left: -4px;
   border: 1px solid var(--border);
   background: none;
   overflow: hidden;
