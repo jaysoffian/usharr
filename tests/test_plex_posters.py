@@ -532,6 +532,29 @@ def test_detail_poster_of_an_episode_is_its_show(fake_plex: FakePlex):
     assert asyncio.run(fetch_poster(setup, path)) == b"show poster"
 
 
+def test_detail_poster_of_an_extra_is_its_feature(fake_plex: FakePlex):
+    extra = "/media/Alpha (2001)/Extras/Making Of.mkv"
+
+    async def setup() -> None:
+        fake_plex.add("1", b"movie poster")
+        await seed_movie("1", "Alpha (2001)/Alpha (2001)")
+        await VideoFile.objects.create(path=extra, size_bytes=1, mtime_ns=1)
+
+    assert asyncio.run(fetch_poster(setup, extra)) == b"movie poster"
+
+
+def test_detail_poster_is_missing_for_an_extra_without_a_feature(fake_plex: FakePlex):
+    extra = "/media/Alpha (2001)/Extras/Making Of.mkv"
+
+    async def setup() -> None:
+        await VideoFile.objects.create(path=extra, size_bytes=1, mtime_ns=1)
+
+    with pytest.raises(HTTPException) as raised:
+        asyncio.run(fetch_poster(setup, extra))
+    assert raised.value.status_code == 404
+    assert fake_plex.requests == []
+
+
 def test_detail_poster_is_missing_without_a_plex_match(fake_plex: FakePlex):
     async def setup() -> None:
         pass

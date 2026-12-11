@@ -190,6 +190,17 @@ code {
   background: var(--bg-row-hover);
   color: var(--accent);
 }
+.menu-items a {
+  display: block;
+  padding: 6px 12px;
+  color: var(--fg);
+}
+.menu-items a:hover {
+  background: var(--bg-row-hover);
+  color: var(--accent);
+  text-decoration: none;
+}
+.menu-items a[aria-current] { font-weight: 600; }
 .menu-items[hidden] { display: none; }
 .menu-left .menu-items { left: 0; right: auto; }
 .menu-items button:disabled,
@@ -604,15 +615,50 @@ table.library .ars .ar-more { color: var(--fg-dim); }
 table.library .links a { margin-right: 6px; }
 
 /* detail page */
+.detail-band {
+  display: flex;
+  gap: 16px;
+  margin: 16px 0 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+/* The image is stacked over the glyph, which shows when there is none. */
+.detail-poster {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 132px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--bg-alt);
+  color: var(--fg-dim);
+}
+.detail-poster > * { grid-area: 1 / 1; }
+.detail-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.detail-band-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.detail-band .folder {
+  color: var(--fg-dim);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  overflow-x: auto;
+}
 .detail-nav {
   display: flex;
-  /* The badges drop to a second row rather than run under the poster. */
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  /* main no longer has top padding (library pages need h1 flush under
-   * the topbar to avoid a row-flash gap); add the gap back here. */
-  margin: 16px 0 16px;
+  margin-top: auto;
+  padding-top: 10px;
 }
 /* Step buttons in one segmented box: one chevron per episode, two per
  * season, three per show. */
@@ -634,55 +680,41 @@ table.library .links a { margin-right: 6px; }
 .nav-step + .nav-step { border-left: 1px solid var(--border); }
 a.nav-step:hover { background: var(--bg-row-hover); color: var(--accent); text-decoration: none; }
 .nav-step.disabled { color: var(--fg-dim); opacity: 0.45; }
+.file-menu .menu-btn, .feature-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+:is(.file-menu .menu-btn, .feature-link):hover { background: var(--bg-row-hover); color: var(--accent); text-decoration: none; }
 
 .detail-head {
   padding-bottom: 14px;
   border-bottom: 1px solid var(--border);
   margin-bottom: 14px;
 }
-/* Nav and title with the poster at the right; the rule under the title
- * spans both. */
-.detail-top {
-  position: relative;
-  /* Keeps the nav's top margin inside, so the poster measures from the
-   * topbar rather than from the nav. */
-  display: flow-root;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 14px;
-}
-.detail-top .detail-head { border-bottom: none; margin-bottom: 0; }
-/* Out of flow so the poster takes its height from the nav and title
- * rather than setting it. The box is wide enough for a 16:9 thumbnail at
- * the usual header height; the image sits whole inside it, top right,
- * so a portrait poster leaves the box's left side empty. */
-.detail-top { --poster-width: min(233px, 30%); }
-.detail-poster {
-  position: absolute;
-  top: 6px;
-  right: 0;
-  width: var(--poster-width);
-  height: calc(100% - 12px);
-  max-height: 150px;
-  object-fit: contain;
-  object-position: right top;
-}
-.detail-top:has(.detail-poster) .detail-top-main {
-  padding-right: calc(var(--poster-width) + 16px);
-}
-.detail-head .title-line {
+.title-line {
   display: flex;
   align-items: center;
   gap: 4px;
   margin-bottom: 4px;
 }
-.detail-head h1 {
+.title-line h1 {
   margin: 0;
   font-size: 1.125rem;
   font-weight: 600;
 }
-.detail-head .year { color: var(--fg-dim); font-weight: 400; }
+.title-line .year { color: var(--fg-dim); font-weight: 400; }
+.detail-band .title-line { align-items: flex-start; gap: 12px; }
+.detail-band .nav-steps { flex: none; margin-left: auto; }
 .detail-head .path { color: var(--fg-dim); font-size: 0.75rem; word-break: break-all; }
-.detail-head .provenance { font-size: 0.75rem; }
 /* No detail-nav above it, so add the gap the nav's bottom margin gives. */
 .mediainfo-head { margin-top: 16px; }
 
@@ -713,28 +745,39 @@ a.nav-step:hover { background: var(--bg-row-hover); color: var(--accent); text-d
 /* Detail-nav gets bigger icons and more breathing room. Pill is
  * a shade darker than .bg-alt so it still reads against the page bg. */
 .detail-nav .svc-group {
-  gap: 14px;
-  padding: 4px 12px;
-  margin-left: 10px;
-  background: var(--bg-row-hover);
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: none;
+  overflow: hidden;
 }
-.detail-nav .svc-group .svc { width: 20px; height: 20px; }
+.detail-nav .svc-group .svc {
+  box-sizing: content-box;
+  width: 20px;
+  height: 20px;
+  padding: 3px 8px;
+  background-origin: content-box;
+}
+.detail-nav .svc-group .svc + .svc { border-left: 1px solid var(--border); }
+.detail-nav .svc-group .svc:hover { background-color: var(--bg-row-hover); opacity: 1; }
 
 /* Media-info brand badges (DV / HDR10+ / Atmos / DD+ / ...). SVGs
  * hardcoded black fill, so dark mode inverts the whole row.
  * Wordmarks are wide; sized by height and let width auto-scale. */
 .mi-badges {
-  display: inline-flex;
-  gap: 5px;
+  display: flex;
+  gap: 7px;
   align-items: center;
-  margin-left: 10px;
+  margin: auto 0;
+  padding: 6px 0;
 }
+.mi-badges + .detail-nav { margin-top: 0; padding-top: 0; }
 .mi-badges img {
   height: 14px;
   width: auto;
   display: block;
   /* De-contrast: pure black on white reads too heavy next to the
-   * rest of the nav; pull both directions toward grey. */
+   * rest of the band; pull both directions toward grey. */
   opacity: 0.75;
 }
 /* Individual badges that render visually larger than the rest get
@@ -753,22 +796,6 @@ html[data-theme="dark"] .mi-badges img {
   opacity: 0.8;
 }
 
-/* Extras under the main movie — horizontal-rule separated blocks */
-hr.extra-sep {
-  border: none;
-  border-top: 1px solid var(--border);
-  margin: 28px 0 16px;
-}
-.extra-head { margin-bottom: 10px; }
-.extra-head h2 {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  margin: 0 0 3px;
-}
-.extra-head .year { color: var(--fg-dim); font-weight: 400; }
-.extra-head .path { color: var(--fg-dim); font-size: 0.71875rem; word-break: break-all; }
-.extra-head .provenance { font-size: 0.71875rem; }
-
 main section {
   margin-top: 18px;
 }
@@ -781,7 +808,7 @@ main section {
   row-gap: 4px;
   align-items: start;
 }
-.detail-grid > section {
+.detail-grid > section, section.extras {
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
@@ -806,7 +833,7 @@ table.mediainfo tbody:not(.gap) > tr > :last-child { border-right: 1px solid var
 table.mediainfo tbody:not(.gap) > tr:first-child > * { border-top: 1px solid var(--border); }
 table.mediainfo tbody:not(.gap) > tr:last-child > * { border-bottom: 1px solid var(--border); }
 table.mediainfo tbody.gap td { padding: 0; height: 14px; }
-.detail-grid h2, .detail-grid h3, table.mediainfo h3 {
+.detail-grid h2, section.extras h2, table.mediainfo h3 {
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--fg-dim);
@@ -832,23 +859,13 @@ table.kv th {
   vertical-align: top;
 }
 table.kv td { padding: 3px 0; }
-.provenance > div { padding: 1px 0; word-break: break-all; }
-.provenance :is(code, a) { color: var(--fg); }
-/* Folders and filename share a line while both fit within three quarters
- * of the header, where a minimum-width table in the right-hand column
- * ends; otherwise the filename drops to its own line, where it may run the
- * full width. */
-/* The main item measures against the full header, poster space included. */
-.detail-top, .extra-head { container-type: inline-size; }
-.provenance .path { max-width: calc(75cqw + 8px); }
-.provenance .path code { font-size: inherit; }
-.provenance .path > * {
-  display: inline-block;
-  width: max-content;
-  max-width: 100cqw;
+.file-lines { font-size: 0.8125rem; }
+.file-lines > div {
+  padding: 3px 0;
+  overflow-wrap: anywhere;
 }
-.provenance .file-size { white-space: nowrap; }
-.provenance :is(.source-edit, .note-edit, .nfo-view) {
+.file-lines a { color: var(--fg); }
+.file-lines :is(.source-edit, .note-edit, .nfo-view) {
   vertical-align: -0.2em;
   background: none;
   border: 0;
@@ -856,10 +873,10 @@ table.kv td { padding: 3px 0; }
   font: inherit;
   cursor: pointer;
 }
-.provenance :is(.source-edit, .note-edit, .nfo-view) svg { display: block; }
-.provenance :is(.source-edit, .note-edit, .nfo-view):hover { color: var(--accent); }
-.provenance :is(.source-edit, .note-edit, .nfo-view):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-table.kv .subtle, table.ars-table .subtle, .provenance .subtle {
+.file-lines :is(.source-edit, .note-edit, .nfo-view) svg { display: block; }
+.file-lines :is(.source-edit, .note-edit, .nfo-view):hover { color: var(--accent); }
+.file-lines :is(.source-edit, .note-edit, .nfo-view):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+table.kv .subtle, table.ars-table .subtle, .file-lines .subtle {
   color: var(--fg-dim);
   font-size: 0.71875rem;
 }
@@ -932,7 +949,11 @@ pre.err {
 
   /* No room for the poster beside the title. */
   .detail-poster { display: none; }
-  .detail-top:has(.detail-poster) .detail-top-main { padding-right: 0; }
+
+  /* The step buttons take their own row above the title. */
+  .detail-band .title-line { flex-wrap: wrap; }
+  .detail-band .title-line h1 { flex-basis: 100%; }
+  .detail-band .nav-steps { order: -1; margin-left: 0; }
 
   .mi-badges { flex-wrap: wrap; }
 

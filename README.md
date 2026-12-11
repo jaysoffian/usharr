@@ -49,35 +49,38 @@ A warning icon beside a title indicates a MediaInfo scan failure. When aspect-ra
 
 TV libraries roll episodes up under show + season header rows — click a show header to toggle all of its seasons, click a season header for just that one, or click the table header to flip the whole library. Show headers also link to the series in Plex, Tautulli, and Sonarr when available. Clicking an icon opens the series in a new tab. Clicking elsewhere on the row expands or collapses the show.
 
-Files living under a Plex-style extras subfolder (`Extras`, `Interviews`, `Featurettes`, `Deleted Scenes`, `Trailers`, …) are hidden in the table but show up under their parent media item's detail page.
+Files living under a Plex-style extras subfolder (`Extras`, `Interviews`, `Featurettes`, `Deleted Scenes`, `Trailers`, …) are hidden in the table but are listed on their parent media item's detail page.
 
 ### Detail pages
 
-The detail pages contain sections for video, audio, subtitles and aspect ratio.
+Each detail page covers one file. A band at the top holds the Plex poster at the left and, beside it, the step buttons and integration buttons, the title, the file's folder relative to its library folder, and badges for the file's video and audio formats. An episode shows its show's poster. A file with no Plex match shows a placeholder.
 
-When the file is matched in Plex, its Plex poster appears to the right of the title. An episode shows its show's poster.
+Below the band are the filename and size, the file's [source](#source), and sections for video, audio, subtitles and aspect ratio.
 
 - Video: codec, profile, resolution, bit depth, HDR, Color (Color, % Color w/monochrome scenes, % Monochrome w/color scenes, or Monochrome), frame rate, bit rate, container, duration.
 - Audio: track #, language, title, default, forced, technical details
 - Subtitles: subtitle #, format, language, title, default, forced, SDH, filename extension.
 - Aspect ratio: AR and runtime percentage.
 
+#### Extras
+
+A file with extras ends with an Extras table: one row per extra with its title, path relative to the file's folder, size, duration, resolution and primary audio track. The title links to the extra's own detail page.
+
+An extra's page shows the poster of its feature, the video file in the folder that holds the extras subfolder. The poster, the feature's folder in the folder line and a Feature button link back to the feature, and the integration buttons and step buttons go where the feature's do. A feature with extras, and each of its extras, has an Extras menu beside the integration buttons that links to each extra's page.
+
 #### Notes
 
-Click the note icon after a file’s size to read or edit free-form text. A plus marks an empty note. Text lines indicate a saved note. Saving writes a UTF-8 sidecar beside the video (for example, `Movie.note` for `Movie.mkv`). Saving blank text removes it. Usharr reads notes from disk when the detail page opens, including for extras. Read-only libraries display existing notes. When Usharr creates or deletes a note, it asks Radarr to rescan the matched movie or Sonarr to rescan the matched series. Editing an existing note skips the rescan.
+Click the note icon after a file’s size to read or edit free-form text. A plus marks an empty note. Text lines indicate a saved note. Saving writes a UTF-8 sidecar beside the video (for example, `Movie.note` for `Movie.mkv`). Saving blank text removes it. Usharr reads notes from disk when the detail page opens. Read-only libraries display existing notes. When Usharr creates or deletes a note, it asks Radarr to rescan the matched movie or Sonarr to rescan the matched series. Editing an existing note skips the rescan.
 
 #### Info
 
-When a video has a matching imported NFO (for example, `Movie.nfo-orig` beside `Movie.mkv`), click the circled info icon to the right of the note icon to read it. Usharr checks when the detail page opens, including for extras and read-only libraries.
+When a video has a matching imported NFO (for example, `Movie.nfo-orig` beside `Movie.mkv`), click the circled info icon to the right of the note icon to read it. Usharr checks when the detail page opens, including for read-only libraries.
 
 #### Source
 
-Under the title, each file shows its path relative to its library folder and its source:
+Under the filename, each file shows its source, for example `3-Iron.2004.1080p.BluRay.x264-PHOBOS`.
 
-- Path <tt>3-Iron (2004)/3-Iron (2004) Bluray-1080p.mkv</tt>
-- From <tt>3-Iron.2004.1080p.BluRay.x264-PHOBOS</tt>
-
-The source is read from a `.src` file next to the video file and may be edited in the UI by clicking "From". If it's a URL, it is shown as a link. (If this file is edited outside of Usharr, it should be kept to a single line.) This file is useful for recording the provenance of a media file. For example, to write this file using SABnzbd and have it automatically imported by Radarr and Sonarr:
+The source is read from a `.src` file next to the video file and may be edited in the UI by clicking the pencil icon after it. If it's a URL, it is shown as a link. (If this file is edited outside of Usharr, it should be kept to a single line.) This file is useful for recording the provenance of a media file. For example, to write this file using SABnzbd and have it automatically imported by Radarr and Sonarr:
 
 In Radarr and Sonarr, under Settings → Media Management → Importing, enable **Import Extra Files** and add `src` to its list of extensions (e.g. `src,srt`). They then rename the `.src` file to match the imported video and keep it beside the video through later renames. Then configure SABnzbd to use the script which follows.
 

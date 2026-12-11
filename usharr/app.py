@@ -282,6 +282,19 @@ async def extra_paths(path: str) -> list[str]:
     return [p for p in await queries.paths_under(parent_prefix) if queries.is_extra(p)]
 
 
+async def feature_path(extra_path: str) -> str | None:
+    """The feature an extra belongs to, if its folder holds one."""
+    parts = Path(extra_path).parts
+    marker = next(
+        i for i, part in enumerate(parts[:-1]) if part.lower() in queries.EXTRAS_DIRS
+    )
+    folder = str(Path(*parts[:marker])) + "/"
+    return next(
+        (p for p in await queries.paths_under(folder) if "/" not in p[len(folder) :]),
+        None,
+    )
+
+
 def read_note(video_path: str) -> str | None:
     """Return empty text for a missing note, or None if it cannot be displayed."""
     path = Path(video_path).with_suffix(".note")
@@ -317,38 +330,34 @@ def read_nfo(video_path: str) -> str | None:
 
 
 async def can_edit_sidecars(video_path: str) -> bool:
+    # USHARR_DB_RO: show the edit controls with no media tree to write to.
+    if os.environ.get("USHARR_DB_RO"):
+        return True
     directory = Path(video_path).parent
     # The trailing /. also requires the parent to resolve to a directory.
     return await asyncio.to_thread(os.access, f"{directory}/.", os.W_OK | os.X_OK)
 
 
 async def gather_extras(path: str) -> list[dict]:
+    """The rows of a feature's Extras table."""
+    folder = Path(path).parent
     extras: list[dict] = []
-    for ep in await extra_paths(path):
-        pm = await queries.load_path_media(ep)
-        if pm is None:
+    for extra in await extra_paths(path):
+        mf = await queries.get(extra)
+        if mf is None:
             continue
+        mi = await queries.get_mediainfo(extra)
         extras.append(
             {
-                "mf": pm.mf,
-                "file_path": views.display_path(ep, get_config().library),
-                "can_edit_sidecars": await can_edit_sidecars(ep),
-                "note": await asyncio.to_thread(read_note, ep),
-                "nfo": await asyncio.to_thread(read_nfo, ep),
-                "mi": pm.mediainfo,
-                "ar": pm.aspect_ratio,
-                "audio": pm.audio,
-                "subtitle": pm.subtitles,
-                "sub_exts": fmt.subtitle_file_exts(ep, pm.subtitles),
-                "aspect_set": pm.aspect_ratio.aspect_samples_parsed
-                if pm.aspect_ratio
+                "path": extra,
+                "title": fmt.format_display_title(extra, None, None),
+                "relative_path": str(Path(extra).relative_to(folder)),
+                "size_bytes": mf.size_bytes,
+                "duration": fmt.format_duration(mi.duration if mi else None),
+                "resolution": fmt.resolution_bucket(mi.video_width, mi.video_height)
+                if mi
                 else None,
-                "duration_str": fmt.format_duration(
-                    pm.mediainfo.duration if pm.mediainfo else None
-                ),
-                "display_title": fmt.format_display_title(ep, None, None),
-                "year": fmt.year_from_path(ep),
-                "edition": fmt.edition_from_path(ep),
+                "audio": fmt.format_audio(await queries.get_audio_tracks(extra)),
             },
         )
     return extras
@@ -455,7 +464,9 @@ async def item_detail(request: Request, path: str) -> Response:
     if isinstance(pm, Response):
         return pm
     lib = library_for(path)
-    nav = await detail_nav(lib, path)
+    is_extra = queries.is_extra(path)
+    feature = await feature_path(path) if is_extra else path
+    nav = await detail_nav(lib, feature or path)
 
     mf = pm.mf
     mi = pm.mediainfo
@@ -464,21 +475,42 @@ async def item_detail(request: Request, path: str) -> Response:
     subtitle_rows = pm.subtitles
     sub_exts = fmt.subtitle_file_exts(path, subtitle_rows)
     plex_item = await queries.get_plex_item_by_local_path(path)
-    movie = await queries.movie_for_local_path(path)
-    series = await queries.series_for_local_path(path)
+    movie = await queries.movie_for_local_path(feature or path)
+    series = await queries.series_for_local_path(feature or path)
     aspect_set = ar.aspect_samples_parsed if ar else None
     extras = await gather_extras(path)
     config = get_config()
     machine_id = await plex.get_machine_identifier()
     server_url = config.plex.url or await plex.get_server_url()
+    folder, slash, file_name = views.display_path(path, config.library).rpartition("/")
+    feature_item = (
+        await queries.get_plex_item_by_local_path(feature)
+        if is_extra and feature
+        else plex_item
+    )
+    feature_link = feature if is_extra else None
+    feature_folder = (
+        "".join(views.display_path(feature_link, config.library).rpartition("/")[:2])
+        if feature_link
+        else ""
+    )
+    extras_menu = [
+        {"path": extra, "title": fmt.format_display_title(extra, None, None)}
+        for extra in (await extra_paths(feature) if feature else [])
+    ]
 
-    rating_key = plex_item.rating_key if plex_item else None
+    rating_key = feature_item.rating_key if feature_item else None
     return templates.TemplateResponse(
         request,
         "detail.html",
         {
             "mf": mf,
-            "file_path": views.display_path(path, config.library),
+            "folder": folder + slash,
+            "file_name": file_name,
+            "has_poster": feature_item is not None,
+            "feature_path": feature_link,
+            "feature_folder": feature_folder,
+            "extras_menu": extras_menu,
             "can_edit_sidecars": await can_edit_sidecars(path),
             "note": await asyncio.to_thread(read_note, path),
             "nfo": await asyncio.to_thread(read_nfo, path),
@@ -514,8 +546,9 @@ async def item_detail(request: Request, path: str) -> Response:
 
 @app.get("/item/poster", include_in_schema=False)
 async def item_poster(path: str) -> Response:
-    """The Plex poster of a movie, or of an episode's show."""
-    plex_item = await queries.get_plex_item_by_local_path(path)
+    """The Plex poster of a movie, of an episode's show, or of an extra's feature."""
+    feature = await feature_path(path) if queries.is_extra(path) else path
+    plex_item = await queries.get_plex_item_by_local_path(feature) if feature else None
     if plex_item is None:
         raise HTTPException(404)
     try:
@@ -543,14 +576,7 @@ async def mediainfo_report(path: str) -> dict:
         error = f"mediainfo timed out after {mediainfo.MEDIAINFO_TIMEOUT} s"
     except OSError as e:
         error = str(e)
-    return {
-        "path": path,
-        "sections": sections,
-        "error": error,
-        "display_title": fmt.format_display_title(path, None, None),
-        "year": fmt.year_from_path(path),
-        "edition": fmt.edition_from_path(path),
-    }
+    return {"sections": sections, "error": error}
 
 
 @app.get("/item/mediainfo", response_class=HTMLResponse, include_in_schema=False)
@@ -558,8 +584,7 @@ async def item_mediainfo(request: Request, path: str) -> Response:
     mf = await load_or_recover(request, path, queries.get)
     if isinstance(mf, Response):
         return mf
-    paths = [mf.path, *await extra_paths(mf.path)]
-    report, *extras = await asyncio.gather(*map(mediainfo_report, paths))
+    report = await mediainfo_report(mf.path)
     plex_item = await queries.get_plex_item_by_local_path(mf.path)
     lib = library_for(mf.path)
     return templates.TemplateResponse(
@@ -568,7 +593,6 @@ async def item_mediainfo(request: Request, path: str) -> Response:
         {
             "mf": mf,
             "report": report,
-            "extras": extras,
             "display_title": fmt.format_display_title(
                 mf.path,
                 plex_item.title if plex_item else None,

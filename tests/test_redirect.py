@@ -201,7 +201,6 @@ def test_scan_restores_exact_path(monkeypatch, tmp_path):
     scan = AsyncMock(side_effect=path.touch)
     monkeypatch.setattr(web.scanner, "reconcile_once", scan)
     monkeypatch.setattr(web, "ordered_library_rows", AsyncMock(return_value=[]))
-    monkeypatch.setattr(web, "extra_paths", AsyncMock(return_value=[]))
     monkeypatch.setattr(
         web, "mediainfo_report", AsyncMock(return_value={"sections": []})
     )

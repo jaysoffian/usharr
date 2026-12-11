@@ -415,7 +415,7 @@ def test_detail_page_renders_sources(tmp_path: Path, monkeypatch: pytest.MonkeyP
                     path=str(video), size_bytes=1_500_000_000, mtime_ns=1, source=source
                 )
             out: dict[Path, str] = {}
-            for video in (linked, hostile, bare, offline):
+            for video in (linked, hostile, extra, bare, offline):
                 response = await asyncio.to_thread(
                     client.get, "/item", params={"path": str(video)}
                 )
@@ -437,9 +437,9 @@ def test_detail_page_renders_sources(tmp_path: Path, monkeypatch: pytest.MonkeyP
         return "/api/source" + quote(str(video), safe="/")
 
     page = html[linked]
+    assert '<div class="folder">Linked (2001)/</div>' in page
     assert (
-        '<div class="path"><code>Linked (2001)/</code><span><code>Linked (2001).mkv</code> '
-        '<span class="subtle file-size">(1.5 GB)</span>'
+        '<div class="file-name">Linked (2001).mkv <span class="subtle">(1.5 GB)</span>'
     ) in page
     assert (
         '<a href="https://archive.org/details/x?a=1&amp;b=2" target="_blank"'
@@ -458,14 +458,23 @@ def test_detail_page_renders_sources(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert "M17 16v6" in html[bare]
     assert 'data-note=""' in html[bare]
     assert "M16 13H8" not in html[bare]
-    assert f"<code>{escaped}</code>" in page
+    assert f"\n    {escaped}\n" in page
     assert f'data-source="{escaped}"' in page
     assert "<script>alert(" not in page
-    assert "<code>javascript:alert(&#34;extra&#34;)</code>" in page
-    assert 'data-source="javascript:alert(&#34;extra&#34;)"' not in page
-    assert not re.search(r"href=[\"']?\s*javascript", page, re.IGNORECASE)
+    assert "javascript:alert" not in page
+    assert f'<a href="/item?path={quote(str(extra))}">Making Of</a>' in page
+    assert "<td>Extras/Making Of.mkv</td>" in page
     assert edit_targets(page) == [api_url(hostile)]
     assert page.count('id="source-dialog"') == 1
+
+    page = html[extra]
+    assert "\n    javascript:alert(&#34;extra&#34;)\n" in page
+    assert 'data-source="javascript:alert(&#34;extra&#34;)"' not in page
+    assert not re.search(r"href=[\"']?\s*javascript", page, re.IGNORECASE)
+    assert (
+        f'<div class="folder"><a href="/item?path={quote(str(hostile))}">'
+        "Hostile (2002)/</a>Extras/</div>"
+    ) in page
 
     page = html[bare]
     assert "<i>No source</i>" in page

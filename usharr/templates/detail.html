@@ -5,11 +5,11 @@
   {% if frame %}{% set x, y, w, h = frame.crop_rect(crop_w, crop_h) %}<svg viewBox="0 0 1920 1080" width="25" height="14" aria-hidden="true"><rect x="0" y="0" width="1920" height="1080" fill="#000" stroke="currentColor" vector-effect="non-scaling-stroke"/><rect x="{{ x }}" y="{{ y }}" width="{{ w }}" height="{{ h }}" fill="#c8c8c8"/></svg>{% endif %}
 {%- endmacro %}
 
-{% macro item_grid(mf, mi, ar, audio, subtitle, sub_exts, aspect_set, duration_str, heading='h2') %}
+{% macro item_grid(mf, mi, ar, audio, subtitle, sub_exts, aspect_set, duration_str) %}
 <div class="detail-grid">
 
 <section>
-<{{ heading }}>Video</{{ heading }}>
+<h2>Video</h2>
 <table class="kv">
   <tr><th scope="row">Codec</th><td>{{ (mi.video_codec if mi else None)|dash }}</td></tr>
   <tr><th scope="row">Profile</th><td>{{ (mi.video_profile if mi else None)|dash }}</td></tr>
@@ -28,7 +28,7 @@
 </section>
 
 <section>
-<{{ heading }}>Aspect ratios</{{ heading }}>
+<h2>Aspect ratios</h2>
 {% if aspect_set %}
 {% set frame = display_frame(ar) %}
 <table class="ars-table">
@@ -70,7 +70,7 @@
 </section>
 
 <section>
-<{{ heading }}>Audio</{{ heading }}>
+<h2>Audio</h2>
 {% if audio %}
 <table class="tracks">
   <thead><tr>
@@ -96,7 +96,7 @@
 </section>
 
 <section>
-<{{ heading }}>Subtitles</{{ heading }}>
+<h2>Subtitles</h2>
 {% if subtitle %}
 <table class="tracks">
   <thead><tr><th>#</th><th>Format</th><th>Lang</th><th>Title</th><th>Default</th><th>Forced</th><th>SDH</th><th>File</th></tr></thead>
@@ -123,11 +123,93 @@
 </div>
 {% endmacro %}
 
-{% macro provenance(mf, mi, file_path, editable, note, nfo) %}
-<div class="provenance">
-  <div class="path">{% set folder, slash, name = file_path.rpartition('/') %}{% if slash %}<code>{{ folder }}/</code>{% endif %}<span><code>{{ name }}</code> <span class="subtle file-size">({{ mf.size_bytes|filesizeformat|replace('kB', 'KB') }})</span>
-    {% if note or (editable and note is not none) %}
-    <button type="button" class="note-edit subtle" aria-label="Notes" title="Notes" data-url="/api/note{{ mf.path|pathencode }}" data-note="{{ note }}" {% if not editable %}data-readonly{% endif %}>
+{% macro nav_step(path, label, forward, chevrons) -%}
+  {% set icon %}<svg aria-hidden="true" viewBox="0 0 {{ 10 + 6 * chevrons }} 24" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{% for i in range(chevrons) %}<path d="{{ 'M%d 6l6 6-6 6' % (5 + 6 * i) if forward else 'M%d 6l-6 6 6 6' % (11 + 6 * i) }}"/>{% endfor %}</svg>{% endset %}
+  {% if path %}<a class="nav-step" href="/item?path={{ path|urlencode }}" title="{{ label }}" aria-label="{{ label }}">{{ icon }}</a>{% else %}<span class="nav-step disabled" title="{{ label }}" aria-label="{{ label }}" aria-disabled="true">{{ icon }}</span>{% endif %}
+{%- endmacro %}
+{% block item_actions %}
+      <li><button data-trigger="/api/task/refresh{{ mf.path|pathencode }}">Refresh Item</button></li>
+      <li><button data-trigger="/api/task/analyze{{ mf.path|pathencode }}">Analyze Item</button></li>
+      <li class="menu-sep" aria-hidden="true"></li>
+{% endblock %}
+{% block content %}
+<div class="detail-band">
+{% if feature_path %}<a class="detail-poster" href="/item?path={{ feature_path|urlencode }}" aria-label="{{ feature_folder }}">{% else %}<div class="detail-poster">{% endif %}
+  <!-- Film by Lucide Contributors, ISC license: https://lucide.dev/license -->
+  <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="18" height="18" x="3" y="3" rx="2"/>
+    <path d="M7 3v18"/>
+    <path d="M3 7.5h4"/>
+    <path d="M3 12h18"/>
+    <path d="M3 16.5h4"/>
+    <path d="M17 3v18"/>
+    <path d="M17 7.5h4"/>
+    <path d="M17 16.5h4"/>
+  </svg>
+  {% if has_poster %}<img src="/item/poster?path={{ mf.path|urlencode }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}
+{% if feature_path %}</a>{% else %}</div>{% endif %}
+<div class="detail-band-main">
+<div class="title-line">
+  <h1>{{ display_title }}{% if edition %} <span class="edition">{{ edition }}</span>{% endif %}{% if year %} <span class="year">({{ year }})</span>{% endif %}</h1>
+  <div class="nav-steps">
+  {% if is_episode %}
+  {{ nav_step(prev_show_path, "Previous show (⌃⇧←)", false, 3) }}
+  {{ nav_step(prev_season_path, "Previous season (⇧←)", false, 2) }}
+  {{ nav_step(prev_path, "Previous episode (←)", false, 1) }}
+  {{ nav_step(next_path, "Next episode (→)", true, 1) }}
+  {{ nav_step(next_season_path, "Next season (⇧→)", true, 2) }}
+  {{ nav_step(next_show_path, "Next show (⌃⇧→)", true, 3) }}
+  {% else %}
+  {{ nav_step(prev_path, "Previous (←)", false, 1) }}
+  {{ nav_step(next_path, "Next (→)", true, 1) }}
+  {% endif %}
+  </div>
+</div>
+{% if folder %}
+<div class="folder">{% if feature_folder %}<a href="/item?path={{ feature_path|urlencode }}">{{ feature_folder }}</a>{% endif %}{{ folder[feature_folder|length:] }}</div>
+{% endif %}
+{% if mi_badges %}
+<div class="mi-badges">
+  {% for b in mi_badges %}<img src="{{ b.src }}" alt="{{ b.alt }}" title="{{ b.alt }}">{% endfor %}
+</div>
+{% endif %}
+<nav class="detail-nav">
+  <div class="svc-group">
+    <a class="svc svc-mediainfo" href="/item/mediainfo?path={{ mf.path|urlencode }}" target="_blank" rel="noopener" title="MediaInfo" aria-label="MediaInfo"></a>
+    {% if plex_url %}<a class="svc svc-plex" href="{{ plex_url }}" target="_blank" rel="noopener" title="Plex" aria-label="Plex"></a>{% endif %}
+    {% if tautulli_url %}<a class="svc svc-tautulli" href="{{ tautulli_url }}" target="_blank" rel="noopener" title="Tautulli" aria-label="Tautulli"></a>{% endif %}
+    {% if bazarr_url %}<a class="svc svc-bazarr" href="{{ bazarr_url }}" target="_blank" rel="noopener" title="Bazarr" aria-label="Bazarr"></a>{% endif %}
+    {% if radarr_url %}<a class="svc svc-radarr" href="{{ radarr_url }}" target="_blank" rel="noopener" title="Radarr" aria-label="Radarr"></a>{% endif %}
+    {% if sonarr_url %}<a class="svc svc-sonarr" href="{{ sonarr_url }}" target="_blank" rel="noopener" title="Sonarr" aria-label="Sonarr"></a>{% endif %}
+  </div>
+  {% if extras_menu %}
+  <div class="menu menu-left file-menu">
+    <button type="button" class="menu-btn" aria-expanded="false" aria-haspopup="true">Extras <svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <ul class="menu-items" hidden>
+      {% for extra in extras_menu %}
+      <li><a href="/item?path={{ extra.path|urlencode }}"{% if extra.path == mf.path %} aria-current="page"{% endif %}>{{ extra.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% if feature_path %}
+  <a class="feature-link" href="/item?path={{ feature_path|urlencode }}" title="Feature" aria-label="Feature">
+    <!-- Square Arrow Up Left Enter by Lucide Contributors, ISC license: https://lucide.dev/license -->
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15.33 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10.33"/>
+      <path d="M17 11h-6v6"/>
+      <path d="m20 20-9-9"/>
+    </svg>
+  </a>
+  {% endif %}
+</nav>
+</div>
+</div>
+
+<div class="file-lines">
+  <div class="file-name">{{ file_name }} <span class="subtle">({{ mf.size_bytes|filesizeformat|replace('kB', 'KB') }})</span>
+    {% if note or (can_edit_sidecars and note is not none) %}
+    <button type="button" class="note-edit subtle" aria-label="Notes" title="Notes" data-url="/api/note{{ mf.path|pathencode }}" data-note="{{ note }}" {% if not can_edit_sidecars %}data-readonly{% endif %}>
       <!-- File Text and File Plus Corner by Lucide Contributors, ISC license: https://lucide.dev/license -->
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M14 2v5a1 1 0 0 0 1 1h5"/>
@@ -144,18 +226,19 @@
       </svg>
     </button>
     {% endif %}
-    {% if nfo is defined and nfo is not none %}
+    {% if nfo is not none %}
     <button type="button" class="nfo-view subtle" title="Info" aria-label="Info" aria-haspopup="dialog" data-nfo="{{ nfo }}">
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <circle cx="12" cy="12" r="10"/><path d="M12 11v5m0-9v.01"/>
       </svg>
     </button>
-    {% endif %}</span></div>
+    {% endif %}
+  </div>
   {% if mi and mi.error %}<div class="subtle">MediaInfo scan failed. {{ mi.error }}</div>{% endif %}
-  {% if mf.source or editable %}
+  {% if mf.source or can_edit_sidecars %}
   <div>
-    {% if mf.source and is_http_url(mf.source) %}<a href="{{ mf.source }}" target="_blank" rel="noopener noreferrer">{{ url_without_scheme(mf.source) }}</a>{% elif mf.source %}<code>{{ mf.source }}</code>{% else %}<i>No source</i>{% endif %}
-    {% if editable %}
+    {% if mf.source and is_http_url(mf.source) %}<a href="{{ mf.source }}" target="_blank" rel="noopener noreferrer">{{ url_without_scheme(mf.source) }}</a>{% elif mf.source %}{{ mf.source }}{% else %}<i>No source</i>{% endif %}
+    {% if can_edit_sidecars %}
     <button type="button" class="source-edit subtle" aria-label="Edit source" title="Edit source" data-url="/api/source{{ mf.path|pathencode }}" data-source="{{ mf.source or '' }}">
       <!-- Pencil Line by Lucide Contributors, ISC license: https://lucide.dev/license -->
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -168,69 +251,29 @@
   </div>
   {% endif %}
 </div>
-{% endmacro %}
-
-{% macro nav_step(path, label, forward, chevrons) -%}
-  {% set icon %}<svg aria-hidden="true" viewBox="0 0 {{ 10 + 6 * chevrons }} 24" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{% for i in range(chevrons) %}<path d="{{ 'M%d 6l6 6-6 6' % (5 + 6 * i) if forward else 'M%d 6l-6 6 6 6' % (11 + 6 * i) }}"/>{% endfor %}</svg>{% endset %}
-  {% if path %}<a class="nav-step" href="/item?path={{ path|urlencode }}" title="{{ label }}" aria-label="{{ label }}">{{ icon }}</a>{% else %}<span class="nav-step disabled" title="{{ label }}" aria-label="{{ label }}" aria-disabled="true">{{ icon }}</span>{% endif %}
-{%- endmacro %}
-{% block item_actions %}
-      <li><button data-trigger="/api/task/refresh{{ mf.path|pathencode }}">Refresh Item</button></li>
-      <li><button data-trigger="/api/task/analyze{{ mf.path|pathencode }}">Analyze Item</button></li>
-      <li class="menu-sep" aria-hidden="true"></li>
-{% endblock %}
-{% block content %}
-<div class="detail-top">
-<div class="detail-top-main">
-<nav class="detail-nav">
-  <div class="nav-steps">
-  {% if is_episode %}
-  {{ nav_step(prev_show_path, "Previous show (⌃⇧←)", false, 3) }}
-  {{ nav_step(prev_season_path, "Previous season (⇧←)", false, 2) }}
-  {{ nav_step(prev_path, "Previous episode (←)", false, 1) }}
-  {{ nav_step(next_path, "Next episode (→)", true, 1) }}
-  {{ nav_step(next_season_path, "Next season (⇧→)", true, 2) }}
-  {{ nav_step(next_show_path, "Next show (⌃⇧→)", true, 3) }}
-  {% else %}
-  {{ nav_step(prev_path, "Previous (←)", false, 1) }}
-  {{ nav_step(next_path, "Next (→)", true, 1) }}
-  {% endif %}
-  </div>
-  <div class="svc-group">
-    <a class="svc svc-mediainfo" href="/item/mediainfo?path={{ mf.path|urlencode }}" target="_blank" rel="noopener" title="MediaInfo" aria-label="MediaInfo"></a>
-    {% if plex_url %}<a class="svc svc-plex" href="{{ plex_url }}" target="_blank" rel="noopener" title="Plex" aria-label="Plex"></a>{% endif %}
-    {% if tautulli_url %}<a class="svc svc-tautulli" href="{{ tautulli_url }}" target="_blank" rel="noopener" title="Tautulli" aria-label="Tautulli"></a>{% endif %}
-    {% if bazarr_url %}<a class="svc svc-bazarr" href="{{ bazarr_url }}" target="_blank" rel="noopener" title="Bazarr" aria-label="Bazarr"></a>{% endif %}
-    {% if radarr_url %}<a class="svc svc-radarr" href="{{ radarr_url }}" target="_blank" rel="noopener" title="Radarr" aria-label="Radarr"></a>{% endif %}
-    {% if sonarr_url %}<a class="svc svc-sonarr" href="{{ sonarr_url }}" target="_blank" rel="noopener" title="Sonarr" aria-label="Sonarr"></a>{% endif %}
-  </div>
-  {% if mi_badges %}
-  <div class="mi-badges">
-    {% for b in mi_badges %}<img src="{{ b.src }}" alt="{{ b.alt }}" title="{{ b.alt }}">{% endfor %}
-  </div>
-  {% endif %}
-</nav>
-
-<header class="detail-head">
-  <div class="title-line">
-    <h1>{{ display_title }}{% if edition %} <span class="edition">{{ edition }}</span>{% endif %}{% if year %} <span class="year">({{ year }})</span>{% endif %}</h1>
-  </div>
-  {{ provenance(mf, mi, file_path, can_edit_sidecars, note, nfo) }}
-</header>
-</div>
-{% if plex_item %}<img class="detail-poster" src="/item/poster?path={{ mf.path|urlencode }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}
-</div>
 
 {{ item_grid(mf, mi, ar, audio, subtitle, sub_exts, aspect_set, duration_str) }}
 
-{% for e in extras %}
-<hr class="extra-sep">
-<header class="extra-head">
-  <h2>{{ e.display_title }}{% if e.edition %} <span class="edition">{{ e.edition }}</span>{% endif %}{% if e.year %} <span class="year">({{ e.year }})</span>{% endif %}</h2>
-  {{ provenance(e.mf, e.mi, e.file_path, e.can_edit_sidecars, e.note, e.nfo) }}
-</header>
-{{ item_grid(e.mf, e.mi, e.ar, e.audio, e.subtitle, e.sub_exts, e.aspect_set, e.duration_str, 'h3') }}
-{% endfor %}
+{% if extras %}
+<section class="extras">
+<h2>Extras</h2>
+<table class="tracks">
+  <thead><tr><th>Title</th><th>Path</th><th>Size</th><th>Duration</th><th>Resolution</th><th>Audio</th></tr></thead>
+  <tbody>
+  {% for e in extras %}
+    <tr>
+      <td><a href="/item?path={{ e.path|urlencode }}">{{ e.title }}</a></td>
+      <td>{{ e.relative_path }}</td>
+      <td>{{ e.size_bytes|filesizeformat|replace('kB', 'KB') }}</td>
+      <td>{{ e.duration|dash }}</td>
+      <td>{{ e.resolution|dash }}</td>
+      <td>{{ e.audio|dash }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</section>
+{% endif %}
 
 {% for kind, label in [('source', 'Edit source'), ('note', 'Notes')] %}
 <dialog class="sidecar-dialog" id="{{ kind }}-dialog" aria-labelledby="{{ kind }}-dialog-title">
@@ -361,7 +404,7 @@ document.querySelectorAll('.nfo-view').forEach(function(btn) {
     if (e.target.closest('input,textarea')) return;
     if (document.querySelector('dialog:modal, .menu-items:not([hidden])')) return;
     if (e.key === 'Escape') { window.location = back; return; }
-    // Shift = jump by season, Ctrl+Shift = jump by show, else = episode.
+    // Shift = jump by season or, from an extra, by feature; Ctrl+Shift = jump by show.
     if (e.key === 'ArrowLeft') {
       const t = e.ctrlKey && e.shiftKey ? prevShow : e.shiftKey ? prevSeason : prev;
       if (t) { e.preventDefault(); go(t); }
