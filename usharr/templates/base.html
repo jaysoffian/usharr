@@ -41,6 +41,10 @@
   </ul>
   {% endblock %}
   <div class="spacer"></div>
+  <button id="help-toggle" class="icon-btn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" aria-haspopup="dialog">
+    <!-- Circle Question Mark by Lucide Contributors, ISC license: https://lucide.dev/license -->
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+  </button>
   <button id="theme-toggle" class="icon-btn" aria-label="Theme"></button>
 </nav>
 <main>
@@ -55,6 +59,15 @@
       <button value="ok" class="dialog-primary"></button>
     </div>
   </form>
+</dialog>
+<dialog id="help-dialog" class="sidecar-dialog" aria-labelledby="help-dialog-title">
+  <h3 class="dialog-title" id="help-dialog-title">Keyboard shortcuts</h3>
+  <table>
+    {% block shortcuts %}{% endblock %}
+    <tr><th scope="row"><kbd>Esc</kbd></th><td>Close a menu or dialog</td></tr>
+    <tr><th scope="row"><kbd>?</kbd></th><td>Show this help</td></tr>
+  </table>
+  <form method="dialog" class="dialog-actions"><button autofocus>Close</button></form>
 </dialog>
 <dialog id="status-dialog" aria-label="Status">
   <form method="dialog">
@@ -178,6 +191,18 @@
       return;
     }
     if (!e.target.closest('.menu')) closeAllBut(null);
+  });
+
+  const helpDialog = document.getElementById('help-dialog');
+  document.getElementById('help-toggle').addEventListener('click', function() {
+    helpDialog.showModal();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== '?' || e.target.closest('input,textarea')) return;
+    if (document.querySelector('dialog:modal')) return;
+    e.preventDefault();
+    closeAllBut(null);
+    helpDialog.showModal();
   });
 
   // Theme toggle: Auto → Light → Dark → Auto. Persisted in localStorage.

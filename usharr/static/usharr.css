@@ -255,7 +255,19 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 #confirm-dialog .dialog-body { margin: 0 0 16px; color: var(--fg-dim); white-space: pre-line; }
 :is(#confirm-dialog, .sidecar-dialog) .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .sidecar-dialog { width: 520px; max-width: calc(100vw - 32px); }
-#nfo-dialog { width: max-content; }
+#nfo-dialog, #help-dialog { width: max-content; }
+#help-dialog table { margin: 0 0 16px; border-collapse: collapse; }
+#help-dialog th { padding: 3px 20px 3px 0; text-align: left; font-weight: 400; white-space: nowrap; }
+#help-dialog td { padding: 3px 0; color: var(--fg-dim); }
+#help-dialog kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font: inherit;
+  text-align: center;
+}
 #nfo-dialog pre { overflow: auto; max-height: 65vh; font-size: 0.75rem; }
 .sidecar-dialog textarea { resize: vertical; }
 .sidecar-dialog :is(input, textarea) {
@@ -962,6 +974,8 @@ pre.err {
    * body:has(.letter-rail) adds, since the rail is still in the DOM. */
   .letter-rail { display: none; }
   body:has(.letter-rail) main { padding-right: 16px; }
+
+  #help-toggle { display: none; }
 
   /* No room for the poster beside the title. */
   .detail-poster { display: none; }

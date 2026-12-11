@@ -31,6 +31,8 @@ This would allow Usharr to match `/media/Movies/Brazil (1985)/Brazil (1985).mkv`
 
 See https://github.com/jaysoffian/usharr/wiki/Web-UI for screenshots.
 
+Press `?`, or click the question mark in the top bar, to list the keyboard shortcuts for the current page.
+
 ### Application menu
 
 -  **Scan Library**: Scan for added/removed/changed files. Sync with integrations. Mediainfo and aspect-ratio detection are run on new or changed files.

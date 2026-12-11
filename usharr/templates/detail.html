@@ -140,6 +140,16 @@
       <li><button data-trigger="/api/task/analyze{{ mf.path|pathencode }}">Analyze Item</button></li>
       <li class="menu-sep" aria-hidden="true"></li>
 {% endblock %}
+{% block shortcuts %}
+    {% if is_episode %}
+    <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd></th><td>Previous / next episode</td></tr>
+    <tr><th scope="row"><kbd>⇧</kbd><kbd>←</kbd> <kbd>⇧</kbd><kbd>→</kbd></th><td>Previous / next season</td></tr>
+    <tr><th scope="row"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>←</kbd> <kbd>⌃</kbd><kbd>⇧</kbd><kbd>→</kbd></th><td>Previous / next show</td></tr>
+    {% else %}
+    <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd></th><td>Previous / next file</td></tr>
+    {% endif %}
+    <tr><th scope="row"><kbd>Esc</kbd></th><td>Back to the library</td></tr>
+{% endblock %}
 {% block content %}
 <div class="detail-band">
 {% if feature_path %}<a class="detail-poster" href="/item?path={{ feature_path|urlencode }}" aria-label="{{ feature_folder }}">{% else %}<div class="detail-poster">{% endif %}
