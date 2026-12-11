@@ -228,6 +228,7 @@ class DetailNav:
     is_episode: bool
     season_number: int | None = None
     seasons: tuple[tuple[int, str], ...] = ()
+    episodes: tuple[tuple[int | None, str | None, str], ...] = ()
 
 
 # Ordered rows per library slug, as (scanner generation, rows). The ordering
@@ -276,6 +277,7 @@ async def detail_nav(lib: Library | None, path: str) -> DetailNav:
         is_episode=is_episode,
         season_number=ordered[i].plex_season_number if is_episode else None,
         seasons=tuple(views.show_seasons(ordered, i)) if is_episode else (),
+        episodes=tuple(views.season_episodes(ordered, i)) if is_episode else (),
     )
 
 
@@ -493,7 +495,7 @@ async def item_detail(request: Request, path: str) -> Response:
     last_folder = folder.rpartition("/")[2]
     season_folder = (
         last_folder
-        if nav.seasons and not is_extra and SEASON_FOLDER.search(last_folder)
+        if len(nav.seasons) > 1 and not is_extra and SEASON_FOLDER.search(last_folder)
         else ""
     )
     feature_item = (

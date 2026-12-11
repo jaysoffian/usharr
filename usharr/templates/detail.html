@@ -202,12 +202,22 @@
     {% if radarr_url %}<a class="svc svc-radarr" href="{{ radarr_url }}" target="_blank" rel="noopener" title="Radarr" aria-label="Radarr"></a>{% endif %}
     {% if sonarr_url %}<a class="svc svc-sonarr" href="{{ sonarr_url }}" target="_blank" rel="noopener" title="Sonarr" aria-label="Sonarr"></a>{% endif %}
   </div>
-  {% if seasons and not season_folder %}
+  {% if seasons|length > 1 and not season_folder %}
   <div class="menu menu-left file-menu">
     <button type="button" class="menu-btn" aria-expanded="false" aria-haspopup="true">{{ season_label(season_number) }} {{ menu_chevron() }}</button>
     <ul class="menu-items" hidden>
       {% for number, first_episode in seasons %}
       <li><a href="/item?path={{ first_episode|urlencode }}"{% if number == season_number %} aria-current="true"{% endif %}>{{ season_label(number) }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% if episodes|length > 1 %}
+  <div class="menu menu-left file-menu">
+    <button type="button" class="menu-btn" aria-expanded="false" aria-haspopup="true">Episodes {{ menu_chevron() }}</button>
+    <ul class="menu-items" hidden>
+      {% for number, title, episode_path in episodes %}
+      <li><a href="/item?path={{ episode_path|urlencode }}"{% if episode_path == mf.path %} aria-current="page"{% endif %}>{% if number is not none %}{{ number }} · {% endif %}{{ title or '—' }}</a></li>
       {% endfor %}
     </ul>
   </div>

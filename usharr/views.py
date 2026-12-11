@@ -314,6 +314,23 @@ def show_seasons(ordered: list[queries.LibraryRow], i: int) -> list[tuple[int, s
     return list(seasons.items())
 
 
+def season_episodes(
+    ordered: list[queries.LibraryRow], i: int
+) -> list[tuple[int | None, str | None, str]]:
+    """The number, title and path of each episode in this episode's season."""
+    current = season_key(ordered[i])
+    start = i
+    while start > 0 and season_key(ordered[start - 1]) == current:
+        start -= 1
+    end = i
+    while end < len(ordered) and season_key(ordered[end]) == current:
+        end += 1
+    return [
+        (row.plex_episode_number, row.plex_title, row.path)
+        for row in ordered[start:end]
+    ]
+
+
 def find_prev_show_path(ordered: list[queries.LibraryRow], i: int) -> str | None:
     """First episode of the previous show in the library."""
     cur_show = ordered[i].plex_show_title

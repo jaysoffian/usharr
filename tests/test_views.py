@@ -21,6 +21,24 @@ def test_show_seasons_lists_each_first_episode():
     assert views.show_seasons(ROWS, 4) == [(1, "4"), (2, "6")]
 
 
+def test_season_episodes_lists_the_current_season():
+    rows: Any = [
+        SimpleNamespace(
+            plex_show_title="A",
+            plex_season_number=season,
+            plex_episode_number=episode,
+            plex_title=f"Title {episode}",
+            path=f"s{season}e{episode}",
+        )
+        for season, episode in [(1, 1), (1, 2), (2, 1), (2, 2), (2, 3)]
+    ]
+    assert views.season_episodes(rows, 3) == [
+        (1, "Title 1", "s2e1"),
+        (2, "Title 2", "s2e2"),
+        (3, "Title 3", "s2e3"),
+    ]
+
+
 def test_library_order_puts_specials_last():
     rows: Any = [
         SimpleNamespace(
