@@ -123,6 +123,14 @@
 </div>
 {% endmacro %}
 
+{% macro menu_chevron() -%}
+  <svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+{%- endmacro %}
+
+{% macro season_label(number) -%}
+  {{ 'Season %d' % number if number else 'Specials' }}
+{%- endmacro %}
+
 {% macro nav_step(path, label, forward, chevrons) -%}
   {% set icon %}<svg aria-hidden="true" viewBox="0 0 {{ 10 + 6 * chevrons }} 24" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{% for i in range(chevrons) %}<path d="{{ 'M%d 6l6 6-6 6' % (5 + 6 * i) if forward else 'M%d 6l-6 6 6 6' % (11 + 6 * i) }}"/>{% endfor %}</svg>{% endset %}
   {% if path %}<a class="nav-step" href="/item?path={{ path|urlencode }}" title="{{ label }}" aria-label="{{ label }}">{{ icon }}</a>{% else %}<span class="nav-step disabled" title="{{ label }}" aria-label="{{ label }}" aria-disabled="true">{{ icon }}</span>{% endif %}
@@ -153,12 +161,10 @@
   <h1>{{ display_title }}{% if edition %} <span class="edition">{{ edition }}</span>{% endif %}{% if year %} <span class="year">({{ year }})</span>{% endif %}</h1>
   <div class="nav-steps">
   {% if is_episode %}
-  {{ nav_step(prev_show_path, "Previous show (⌃⇧←)", false, 3) }}
-  {{ nav_step(prev_season_path, "Previous season (⇧←)", false, 2) }}
+  {{ nav_step(prev_show_path, "Previous show (⌃⇧←)", false, 2) }}
   {{ nav_step(prev_path, "Previous episode (←)", false, 1) }}
   {{ nav_step(next_path, "Next episode (→)", true, 1) }}
-  {{ nav_step(next_season_path, "Next season (⇧→)", true, 2) }}
-  {{ nav_step(next_show_path, "Next show (⌃⇧→)", true, 3) }}
+  {{ nav_step(next_show_path, "Next show (⌃⇧→)", true, 2) }}
   {% else %}
   {{ nav_step(prev_path, "Previous (←)", false, 1) }}
   {{ nav_step(next_path, "Next (→)", true, 1) }}
@@ -166,7 +172,11 @@
   </div>
 </div>
 {% if folder %}
-<div class="folder">{% if feature_folder %}<a href="/item?path={{ feature_path|urlencode }}">{{ feature_folder }}</a>{% endif %}{{ folder[feature_folder|length:] }}</div>
+<div class="folder">{% if feature_folder %}<a href="/item?path={{ feature_path|urlencode }}">{{ feature_folder }}</a>{% endif %}{% if season_folder %}{{ folder[:-(season_folder|length + 1)] }}<span class="menu menu-left folder-menu"><button type="button" class="menu-btn" title="Seasons" aria-expanded="false" aria-haspopup="true">{{ season_folder }} {{ menu_chevron() }}</button><ul class="menu-items" hidden>
+  {% for number, first_episode in seasons %}
+  <li><a href="/item?path={{ first_episode|urlencode }}"{% if number == season_number %} aria-current="true"{% endif %}>{{ season_label(number) }}</a></li>
+  {% endfor %}
+</ul></span>/{% else %}{{ folder[feature_folder|length:] }}{% endif %}</div>
 {% endif %}
 {% if mi_badges %}
 <div class="mi-badges">
@@ -182,9 +192,19 @@
     {% if radarr_url %}<a class="svc svc-radarr" href="{{ radarr_url }}" target="_blank" rel="noopener" title="Radarr" aria-label="Radarr"></a>{% endif %}
     {% if sonarr_url %}<a class="svc svc-sonarr" href="{{ sonarr_url }}" target="_blank" rel="noopener" title="Sonarr" aria-label="Sonarr"></a>{% endif %}
   </div>
+  {% if seasons and not season_folder %}
+  <div class="menu menu-left file-menu">
+    <button type="button" class="menu-btn" aria-expanded="false" aria-haspopup="true">{{ season_label(season_number) }} {{ menu_chevron() }}</button>
+    <ul class="menu-items" hidden>
+      {% for number, first_episode in seasons %}
+      <li><a href="/item?path={{ first_episode|urlencode }}"{% if number == season_number %} aria-current="true"{% endif %}>{{ season_label(number) }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
   {% if extras_menu %}
   <div class="menu menu-left file-menu">
-    <button type="button" class="menu-btn" aria-expanded="false" aria-haspopup="true">Extras <svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-haspopup="true">Extras {{ menu_chevron() }}</button>
     <ul class="menu-items" hidden>
       {% for extra in extras_menu %}
       <li><a href="/item?path={{ extra.path|urlencode }}"{% if extra.path == mf.path %} aria-current="page"{% endif %}>{{ extra.title }}</a></li>
@@ -404,7 +424,7 @@ document.querySelectorAll('.nfo-view').forEach(function(btn) {
     if (e.target.closest('input,textarea')) return;
     if (document.querySelector('dialog:modal, .menu-items:not([hidden])')) return;
     if (e.key === 'Escape') { window.location = back; return; }
-    // Shift = jump by season or, from an extra, by feature; Ctrl+Shift = jump by show.
+    // Shift = jump by season, Ctrl+Shift = jump by show, else = episode.
     if (e.key === 'ArrowLeft') {
       const t = e.ctrlKey && e.shiftKey ? prevShow : e.shiftKey ? prevSeason : prev;
       if (t) { e.preventDefault(); go(t); }

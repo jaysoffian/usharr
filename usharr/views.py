@@ -236,7 +236,8 @@ def library_sort_key(r: queries.LibraryRow) -> tuple:
     """Library sort: show/title normalized + article-stripped, then S/E.
 
     Episodes group by show (via plex_show_title) and sort by season then
-    episode within. Movies and standalone titles sort by title.
+    episode within, specials after the numbered seasons. Movies and
+    standalone titles sort by title.
     """
     primary = (
         r.plex_show_title
@@ -245,6 +246,7 @@ def library_sort_key(r: queries.LibraryRow) -> tuple:
     )
     return (
         fmt.natural_sort_key(primary),
+        r.plex_season_number == 0,
         r.plex_season_number or 0,
         r.plex_episode_number or 0,
         r.path,
@@ -295,6 +297,21 @@ def find_next_season_path(ordered: list[queries.LibraryRow], i: int) -> str | No
     if j >= len(ordered):
         return None
     return ordered[j].path
+
+
+def show_seasons(ordered: list[queries.LibraryRow], i: int) -> list[tuple[int, str]]:
+    """Each season of this episode's show with the path of its first episode."""
+    show = ordered[i].plex_show_title
+    start = i
+    while start > 0 and ordered[start - 1].plex_show_title == show:
+        start -= 1
+    seasons: dict[int, str] = {}
+    for row in ordered[start:]:
+        if row.plex_show_title != show:
+            break
+        if row.plex_season_number is not None:
+            seasons.setdefault(row.plex_season_number, row.path)
+    return list(seasons.items())
 
 
 def find_prev_show_path(ordered: list[queries.LibraryRow], i: int) -> str | None:

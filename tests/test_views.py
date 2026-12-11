@@ -16,6 +16,26 @@ ROWS: Any = [
 ]
 
 
+def test_show_seasons_lists_each_first_episode():
+    assert views.show_seasons(ROWS, 3) == [(1, "0"), (2, "2")]
+    assert views.show_seasons(ROWS, 4) == [(1, "4"), (2, "6")]
+
+
+def test_library_order_puts_specials_last():
+    rows: Any = [
+        SimpleNamespace(
+            plex_show_title=show,
+            plex_title="Episode",
+            plex_season_number=season,
+            plex_episode_number=1,
+            path=f"{show}{season}",
+        )
+        for show, season in [("A", 0), ("A", 1), ("A", 2), ("B", 0), ("B", 1)]
+    ]
+    ordered = sorted(rows, key=views.library_sort_key)
+    assert [row.path for row in ordered] == ["A1", "A2", "A0", "B1", "B0"]
+
+
 @pytest.mark.parametrize(
     ("i", "prev", "following"),
     [

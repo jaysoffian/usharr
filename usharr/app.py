@@ -214,6 +214,9 @@ async def library_page(request: Request, slug: str) -> HTMLResponse:
     )
 
 
+SEASON_FOLDER = re.compile(r"season|specials|^s\d+$", re.IGNORECASE)
+
+
 @dataclass(frozen=True, slots=True)
 class DetailNav:
     prev_path: str | None
@@ -223,6 +226,8 @@ class DetailNav:
     prev_show_path: str | None
     next_show_path: str | None
     is_episode: bool
+    season_number: int | None = None
+    seasons: tuple[tuple[int, str], ...] = ()
 
 
 # Ordered rows per library slug, as (scanner generation, rows). The ordering
@@ -269,6 +274,8 @@ async def detail_nav(lib: Library | None, path: str) -> DetailNav:
         prev_show_path=views.find_prev_show_path(ordered, i) if is_episode else None,
         next_show_path=views.find_next_show_path(ordered, i) if is_episode else None,
         is_episode=is_episode,
+        season_number=ordered[i].plex_season_number if is_episode else None,
+        seasons=tuple(views.show_seasons(ordered, i)) if is_episode else (),
     )
 
 
@@ -483,6 +490,12 @@ async def item_detail(request: Request, path: str) -> Response:
     machine_id = await plex.get_machine_identifier()
     server_url = config.plex.url or await plex.get_server_url()
     folder, slash, file_name = views.display_path(path, config.library).rpartition("/")
+    last_folder = folder.rpartition("/")[2]
+    season_folder = (
+        last_folder
+        if nav.seasons and not is_extra and SEASON_FOLDER.search(last_folder)
+        else ""
+    )
     feature_item = (
         await queries.get_plex_item_by_local_path(feature)
         if is_extra and feature
@@ -506,6 +519,7 @@ async def item_detail(request: Request, path: str) -> Response:
         {
             "mf": mf,
             "folder": folder + slash,
+            "season_folder": season_folder,
             "file_name": file_name,
             "has_poster": feature_item is not None,
             "feature_path": feature_link,

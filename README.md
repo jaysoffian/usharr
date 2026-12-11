@@ -55,6 +55,8 @@ Files living under a Plex-style extras subfolder (`Extras`, `Interviews`, `Featu
 
 Each detail page covers one file. A band at the top holds the Plex poster at the left and, beside it, the step buttons and integration buttons, the title, the file's folder relative to its library folder, and badges for the file's video and audio formats. An episode shows its show's poster. A file with no Plex match shows a placeholder.
 
+An episode's step buttons move by episode (←/→) and by show (⌃⇧←/⌃⇧→). A season menu beside the integration buttons lists the show's seasons and goes to the first episode of the one picked; ⇧←/⇧→ step to the previous and next season.
+
 Below the band are the filename and size, the file's [source](#source), and sections for video, audio, subtitles and aspect ratio.
 
 - Video: codec, profile, resolution, bit depth, HDR, Color (Color, % Color w/monochrome scenes, % Monochrome w/color scenes, or Monochrome), frame rate, bit rate, container, duration.

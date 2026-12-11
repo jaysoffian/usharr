@@ -201,6 +201,7 @@ code {
   text-decoration: none;
 }
 .menu-items a[aria-current] { font-weight: 600; }
+.file-menu .menu-items { max-height: 60vh; overflow-y: auto; }
 .menu-items[hidden] { display: none; }
 .menu-left .menu-items { left: 0; right: auto; }
 .menu-items button:disabled,
@@ -652,6 +653,21 @@ table.library .links a { margin-right: 6px; }
   white-space: nowrap;
   overflow-x: auto;
 }
+.detail-band .folder:has(.menu) { overflow: visible; }
+.folder-menu { display: inline-block; }
+.folder-menu .menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.folder-menu .menu-btn:hover { color: var(--accent); }
+.folder-menu .menu-items { color: var(--fg); max-height: 60vh; overflow-y: auto; }
 .detail-nav {
   display: flex;
   flex-wrap: wrap;
@@ -661,7 +677,7 @@ table.library .links a { margin-right: 6px; }
   padding-top: 10px;
 }
 /* Step buttons in one segmented box: one chevron per episode, two per
- * season, three per show. */
+ * show. */
 .nav-steps {
   display: inline-flex;
   border: 1px solid var(--border);
