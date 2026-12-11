@@ -980,9 +980,9 @@ pre.err {
   .topbar .spacer { display: none; }
   #theme-toggle { margin-left: auto; }
 
-  /* Keep the compact title view, with service links on show headers. */
+  /* Keep the compact title view; a show's links move into its title cell. */
   table.library th:not(:first-child),
-  table.library td:not(.title):not(.show-links) { display: none; }
+  table.library td:not(.title) { display: none; }
 
   /* No letter rail on phones — flicking through the title-only table
    * is fast enough, and the rail's per-letter touch targets are too

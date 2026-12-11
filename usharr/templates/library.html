@@ -132,6 +132,20 @@
   const theadToggle = document.querySelector('table.library thead .row-toggle');
 
   const table = tbody.parentElement;
+  // A show's links sit in its title cell when the Links column is not shown:
+  // on a narrow window, or with every show collapsed.
+  const narrow = matchMedia('(max-width: 600px)');
+  function placeShowLinks() {
+    const inTitle = narrow.matches || table.classList.contains('all-collapsed');
+    for (const row of tbody.querySelectorAll('.show-header')) {
+      const [title, links] = row.cells;
+      title.colSpan = inTitle ? 7 : 6;
+      const icons = row.querySelector('.svc-group');
+      if (icons) (inTitle ? title : links).append(icons);
+    }
+  }
+  narrow.addEventListener('change', placeShowLinks);
+  placeShowLinks();
   function applyCollapse() {
     episodesByKey.forEach((rows, key) => {
       const hide = collapsed.has(key);
@@ -145,12 +159,7 @@
       [...episodesByKey.keys()].every(k => collapsed.has(k));
     if (allCollapsed !== table.classList.contains('all-collapsed')) {
       table.classList.toggle('all-collapsed', allCollapsed);
-      for (const row of tbody.querySelectorAll('.show-header')) {
-        const [title, links] = row.cells;
-        title.colSpan = allCollapsed ? 7 : 6;
-        const icons = row.querySelector('.svc-group');
-        if (icons) (allCollapsed ? title : links).append(icons);
-      }
+      placeShowLinks();
     }
     if (theadToggle) theadToggle.setAttribute('aria-expanded', String(!allCollapsed));
   }
