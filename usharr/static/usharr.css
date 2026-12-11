@@ -809,11 +809,26 @@ a.nav-step:hover { background: var(--bg-row-hover); color: var(--accent); text-d
    * rest of the band; pull both directions toward grey. */
   opacity: 0.75;
 }
-/* Individual badges that render visually larger than the rest get
- * a height override so the whole row feels balanced. */
-.mi-badges img[src$="4k.svg"] { height: 12px; }
-.mi-badges img[src$="aac.svg"] { height: 16px; }
-.mi-badges img[src$="pcm.svg"] { height: 10px; }
+/* Sized so each badge's main lettering is about the same height: marks
+ * that are one line of lettering get less than the default, marks with
+ * a subtitle line get more. */
+.mi-badges img[src$="/4k.svg"] { height: 12px; }
+.mi-badges img[src$="/pcm.svg"] { height: 10px; }
+.mi-badges img[src$="/dts.svg"] { height: 11px; }
+.mi-badges img[src$="/ac3.svg"] { height: 15px; }
+.mi-badges img[src$="/eac3.svg"] { height: 15px; }
+.mi-badges img[src$="/hdr10.svg"] { height: 15px; }
+.mi-badges img[src$="/hdr10+.svg"] { height: 15px; }
+.mi-badges img[src$="/truehd.svg"] { height: 15px; }
+.mi-badges img[src$="/dts-es.svg"] { height: 16px; }
+.mi-badges img[src$="/flac.svg"] { height: 16px; }
+.mi-badges img[src$="/mp3.svg"] { height: 16px; }
+.mi-badges img[src$="/dtshd-hra.svg"] { height: 17px; }
+.mi-badges img[src$="/dtshd-ma.svg"] { height: 17px; }
+.mi-badges img[src$="/opus.svg"] { height: 17px; }
+.mi-badges img[src$="/aac.svg"] { height: 18px; }
+.mi-badges img[src$="/atmos.svg"] { height: 18px; }
+.mi-badges img[src$="/dolby_vision.svg"] { height: 18px; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .mi-badges img {
     filter: invert(1);
