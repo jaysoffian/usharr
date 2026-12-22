@@ -1,17 +1,18 @@
 """Detail and MediaInfo pages: extras and their features."""
 
 import asyncio
+import json
 import re
 from collections.abc import Awaitable, Callable
 from pathlib import Path
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 from urllib.parse import quote
 
 import pytest
 from fastapi.testclient import TestClient
 
 from usharr import app as web
-from usharr import database
+from usharr import database, mediainfo, queries
 from usharr.config import Config
 from usharr.models import VideoFile
 
@@ -61,6 +62,50 @@ def with_files[T](
         return asyncio.run(run())
     finally:
         web.libraries.cache_clear()
+
+
+@pytest.mark.parametrize(
+    ("fields", "rate", "label"),
+    [
+        (
+            {"FrameRate_Mode": "VFR", "FrameRate_Original": "23.976"},
+            23.976,
+            "23.976 fps (VFR)",
+        ),
+        (
+            {"FrameRate_Mode": "VFR", "FrameRate": "25", "FrameRate_Original": "24"},
+            25,
+            "25.0 fps (VFR)",
+        ),
+        ({"FrameRate_Mode": "CFR", "FrameRate": "24"}, 24, "24.0 fps"),
+        ({"FrameRate_Mode": "VFR"}, None, "VFR"),
+        ({}, None, "—"),
+    ],
+)
+def test_frame_rate(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fields: dict[str, str],
+    rate: float | None,
+    label: str,
+):
+    client = TestClient(web.app)
+    report = json.dumps({"media": {"track": [{"@type": "Video", **fields}]}})
+    with patch.object(mediainfo, "run_mediainfo", return_value=report.encode()):
+        info = mediainfo.parse_sync(Path(ALPHA))
+
+    async def body() -> None:
+        await queries.upsert_mediainfo(
+            mediainfo.to_mediainfo_row(Path(ALPHA), info), audio=[], internal_subs=[]
+        )
+        detail = await asyncio.to_thread(client.get, "/item", params={"path": ALPHA})
+        assert f"Frame rate</th><td>{label}</td>" in detail.text
+        response = await asyncio.to_thread(client.get, f"/api/info{ALPHA}")
+        video = response.json()["video"]
+        assert video["frame_rate"] == rate
+        assert video["frame_rate_mode"] == fields.get("FrameRate_Mode")
+
+    with_files(tmp_path, monkeypatch, body)
 
 
 def test_application_menu(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):

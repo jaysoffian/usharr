@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from pydantic import AliasPath, BaseModel, Field
+from pydantic import AliasChoices, AliasPath, BaseModel, Field
 
 from usharr import models
 from usharr.langs import norm_lang
@@ -23,6 +23,7 @@ class VideoInfo:
     hdr: str | None
     hdr_format: str | None
     frame_rate: float | None
+    frame_rate_mode: str | None = None
     bit_rate: int | None = None
     max_bit_rate: int | None = None
 
@@ -120,7 +121,11 @@ class Video(BaseModel):
     width: int | None = Field(default=None, alias="Width")
     height: int | None = Field(default=None, alias="Height")
     bit_depth: int | None = Field(default=None, alias="BitDepth")
-    frame_rate: float | None = Field(default=None, alias="FrameRate")
+    # MediaInfo can omit FrameRate on variable-rate video.
+    frame_rate: float | None = Field(
+        default=None, validation_alias=AliasChoices("FrameRate", "FrameRate_Original")
+    )
+    frame_rate_mode: str | None = Field(default=None, alias="FrameRate_Mode")
     bit_rate: int | None = Field(default=None, alias="BitRate")
     bit_rate_nominal: int | None = Field(default=None, alias="BitRate_Nominal")
     bit_rate_maximum: int | None = Field(default=None, alias="BitRate_Maximum")
@@ -468,6 +473,7 @@ def parse_sync(path: Path) -> MediaInfoResult:
                     # (dvhe.07.06) and layer structure (e.g. BL+FEL+RPU).
                     hdr_format=build_hdr_format(t),
                     frame_rate=t.frame_rate,
+                    frame_rate_mode=t.frame_rate_mode,
                     max_bit_rate=t.bit_rate_maximum,
                 )
             case "Audio":
@@ -586,6 +592,7 @@ def to_mediainfo_row(path: Path, mi: MediaInfoResult) -> models.Mediainfo:
             "video_hdr": v.hdr if v else None,
             "video_hdr_format": v.hdr_format if v else None,
             "video_frame_rate": v.frame_rate if v else None,
+            "video_frame_rate_mode": v.frame_rate_mode if v else None,
             "video_bit_rate": v.bit_rate if v else None,
             "video_max_bit_rate": v.max_bit_rate if v else None,
         }

@@ -73,6 +73,7 @@ class Mediainfo(Model):
     video_hdr: str | None = Field(default=None, db_type="TEXT")
     video_hdr_format: str | None = Field(default=None, db_type="TEXT")
     video_frame_rate: float | None = None
+    video_frame_rate_mode: str | None = Field(default=None, db_type="TEXT")
     video_bit_rate: int | None = None
     video_max_bit_rate: int | None = None
 

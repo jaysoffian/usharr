@@ -68,6 +68,8 @@ Below the band are the filename and size, the file's [source](#source), and sect
 - Subtitles: subtitle #, format, language, title, default, forced, SDH, filename extension.
 - Aspect ratio: AR and runtime percentage.
 
+Variable frame rates are marked `VFR`. When MediaInfo omits the frame rate, Usharr displays the original frame rate if available.
+
 In the audio details, the number in parentheses after Atmos is the dynamic object count reported by MediaInfo. For example, `EAC3 Atmos (15) / 5.1` describes 15 objects in the Atmos presentation and a 5.1 mix for playback without Atmos.
 
 #### Extras

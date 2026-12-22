@@ -40,6 +40,9 @@ class VideoInfo(BaseModel):
     hdr: str | None = Field(default=None, validation_alias="video_hdr")
     hdr_format: str | None = Field(default=None, validation_alias="video_hdr_format")
     frame_rate: float | None = Field(default=None, validation_alias="video_frame_rate")
+    frame_rate_mode: str | None = Field(
+        default=None, validation_alias="video_frame_rate_mode"
+    )
     bit_rate: int | None = Field(default=None, validation_alias="video_bit_rate")
     max_bit_rate: int | None = Field(
         default=None, validation_alias="video_max_bit_rate"

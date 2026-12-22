@@ -1779,6 +1779,7 @@ class Mediainfo(Model):
     video_hdr: str | None = ...
     video_hdr_format: str | None = ...
     video_frame_rate: float | None = ...
+    video_frame_rate_mode: str | None = ...
     video_bit_rate: int | None = ...
     video_max_bit_rate: int | None = ...
     video_path: str | None = ...
@@ -1886,6 +1887,17 @@ class MediainfoQuery(Query[Mediainfo]):
         video_frame_rate__range: tuple[float, float] | list[float] | None = None,
         video_frame_rate__in: Iterable[float] | None = None,
         video_frame_rate__isnull: bool | None = None,
+        video_frame_rate_mode: str | None = None,
+        video_frame_rate_mode__exact: str | None = None,
+        video_frame_rate_mode__contains: str | None = None,
+        video_frame_rate_mode__icontains: str | None = None,
+        video_frame_rate_mode__startswith: str | None = None,
+        video_frame_rate_mode__istartswith: str | None = None,
+        video_frame_rate_mode__endswith: str | None = None,
+        video_frame_rate_mode__iendswith: str | None = None,
+        video_frame_rate_mode__iexact: str | None = None,
+        video_frame_rate_mode__in: Iterable[str] | None = None,
+        video_frame_rate_mode__isnull: bool | None = None,
         video_hdr: str | None = None,
         video_hdr__exact: str | None = None,
         video_hdr__contains: str | None = None,
@@ -2061,6 +2073,17 @@ class MediainfoQuery(Query[Mediainfo]):
         video_frame_rate__range: tuple[float, float] | list[float] | None = None,
         video_frame_rate__in: Iterable[float] | None = None,
         video_frame_rate__isnull: bool | None = None,
+        video_frame_rate_mode: str | None = None,
+        video_frame_rate_mode__exact: str | None = None,
+        video_frame_rate_mode__contains: str | None = None,
+        video_frame_rate_mode__icontains: str | None = None,
+        video_frame_rate_mode__startswith: str | None = None,
+        video_frame_rate_mode__istartswith: str | None = None,
+        video_frame_rate_mode__endswith: str | None = None,
+        video_frame_rate_mode__iendswith: str | None = None,
+        video_frame_rate_mode__iexact: str | None = None,
+        video_frame_rate_mode__in: Iterable[str] | None = None,
+        video_frame_rate_mode__isnull: bool | None = None,
         video_hdr: str | None = None,
         video_hdr__exact: str | None = None,
         video_hdr__contains: str | None = None,
@@ -2140,7 +2163,7 @@ class MediainfoQuery(Query[Mediainfo]):
         """Exclude objects matching field lookups."""
         ...
 
-    def order_by(self, *fields: Literal["container", "-container", "duration", "-duration", "error", "-error", "id", "-id", "video", "-video", "video_bit_depth", "-video_bit_depth", "video_bit_rate", "-video_bit_rate", "video_codec", "-video_codec", "video_frame_rate", "-video_frame_rate", "video_hdr", "-video_hdr", "video_hdr_format", "-video_hdr_format", "video_height", "-video_height", "video_max_bit_rate", "-video_max_bit_rate", "video_path", "-video_path", "video_profile", "-video_profile", "video_width", "-video_width"] | str) -> MediainfoQuery:
+    def order_by(self, *fields: Literal["container", "-container", "duration", "-duration", "error", "-error", "id", "-id", "video", "-video", "video_bit_depth", "-video_bit_depth", "video_bit_rate", "-video_bit_rate", "video_codec", "-video_codec", "video_frame_rate", "-video_frame_rate", "video_frame_rate_mode", "-video_frame_rate_mode", "video_hdr", "-video_hdr", "video_hdr_format", "-video_hdr_format", "video_height", "-video_height", "video_max_bit_rate", "-video_max_bit_rate", "video_path", "-video_path", "video_profile", "-video_profile", "video_width", "-video_width"] | str) -> MediainfoQuery:
         """Order results by fields ("?" = random order)."""
         ...
 
@@ -2156,7 +2179,7 @@ class MediainfoQuery(Query[Mediainfo]):
         """Return distinct results."""
         ...
 
-    def select(self, *fields: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str) -> MediainfoQuery:
+    def select(self, *fields: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_frame_rate_mode", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str) -> MediainfoQuery:
         """Select specific fields."""
         ...
 
@@ -2180,7 +2203,7 @@ class MediainfoQuery(Query[Mediainfo]):
         """Add computed fields using aggregate functions."""
         ...
 
-    def group_by(self, *fields: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str) -> MediainfoQuery:
+    def group_by(self, *fields: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_frame_rate_mode", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str) -> MediainfoQuery:
         """Add GROUP BY clause."""
         ...
 
@@ -2188,20 +2211,20 @@ class MediainfoQuery(Query[Mediainfo]):
         """Add HAVING clause for filtering grouped results."""
         ...
 
-    def values(self, *fields: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str) -> ValuesQuery[Mediainfo]:
+    def values(self, *fields: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_frame_rate_mode", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str) -> ValuesQuery[Mediainfo]:
         """Return dicts instead of models."""
         ...
 
     @overload
-    def values_list(self, field: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str, /, *, flat: Literal[True]) -> FlatValuesListQuery[Mediainfo]:
+    def values_list(self, field: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_frame_rate_mode", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str, /, *, flat: Literal[True]) -> FlatValuesListQuery[Mediainfo]:
         ...
 
     @overload
-    def values_list(self, *fields: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str, flat: Literal[False] = ...) -> ValuesListQuery[Mediainfo]:
+    def values_list(self, *fields: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_frame_rate_mode", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str, flat: Literal[False] = ...) -> ValuesListQuery[Mediainfo]:
         ...
 
     @overload
-    def values_list(self, *fields: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str, flat: bool) -> ValuesListQuery[Mediainfo] | FlatValuesListQuery[Mediainfo]:
+    def values_list(self, *fields: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_frame_rate_mode", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str, flat: bool) -> ValuesListQuery[Mediainfo] | FlatValuesListQuery[Mediainfo]:
         ...
 
     # Terminal methods (async, execute query)
@@ -2456,6 +2479,17 @@ class MediainfoManager(QueryManager[Mediainfo]):
         video_frame_rate__range: tuple[float, float] | list[float] | None = None,
         video_frame_rate__in: Iterable[float] | None = None,
         video_frame_rate__isnull: bool | None = None,
+        video_frame_rate_mode: str | None = None,
+        video_frame_rate_mode__exact: str | None = None,
+        video_frame_rate_mode__contains: str | None = None,
+        video_frame_rate_mode__icontains: str | None = None,
+        video_frame_rate_mode__startswith: str | None = None,
+        video_frame_rate_mode__istartswith: str | None = None,
+        video_frame_rate_mode__endswith: str | None = None,
+        video_frame_rate_mode__iendswith: str | None = None,
+        video_frame_rate_mode__iexact: str | None = None,
+        video_frame_rate_mode__in: Iterable[str] | None = None,
+        video_frame_rate_mode__isnull: bool | None = None,
         video_hdr: str | None = None,
         video_hdr__exact: str | None = None,
         video_hdr__contains: str | None = None,
@@ -2631,6 +2665,17 @@ class MediainfoManager(QueryManager[Mediainfo]):
         video_frame_rate__range: tuple[float, float] | list[float] | None = None,
         video_frame_rate__in: Iterable[float] | None = None,
         video_frame_rate__isnull: bool | None = None,
+        video_frame_rate_mode: str | None = None,
+        video_frame_rate_mode__exact: str | None = None,
+        video_frame_rate_mode__contains: str | None = None,
+        video_frame_rate_mode__icontains: str | None = None,
+        video_frame_rate_mode__startswith: str | None = None,
+        video_frame_rate_mode__istartswith: str | None = None,
+        video_frame_rate_mode__endswith: str | None = None,
+        video_frame_rate_mode__iendswith: str | None = None,
+        video_frame_rate_mode__iexact: str | None = None,
+        video_frame_rate_mode__in: Iterable[str] | None = None,
+        video_frame_rate_mode__isnull: bool | None = None,
         video_hdr: str | None = None,
         video_hdr__exact: str | None = None,
         video_hdr__contains: str | None = None,
@@ -2710,20 +2755,20 @@ class MediainfoManager(QueryManager[Mediainfo]):
         """Exclude objects matching field lookups."""
         ...
 
-    def values(self, *fields: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str) -> ValuesQuery[Mediainfo]:
+    def values(self, *fields: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_frame_rate_mode", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str) -> ValuesQuery[Mediainfo]:
         """Return dicts instead of models."""
         ...
 
     @overload
-    def values_list(self, field: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str, /, *, flat: Literal[True]) -> FlatValuesListQuery[Mediainfo]:
+    def values_list(self, field: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_frame_rate_mode", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str, /, *, flat: Literal[True]) -> FlatValuesListQuery[Mediainfo]:
         ...
 
     @overload
-    def values_list(self, *fields: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str, flat: Literal[False] = ...) -> ValuesListQuery[Mediainfo]:
+    def values_list(self, *fields: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_frame_rate_mode", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str, flat: Literal[False] = ...) -> ValuesListQuery[Mediainfo]:
         ...
 
     @overload
-    def values_list(self, *fields: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str, flat: bool) -> ValuesListQuery[Mediainfo] | FlatValuesListQuery[Mediainfo]:
+    def values_list(self, *fields: Literal["container", "duration", "error", "id", "video", "video_bit_depth", "video_bit_rate", "video_codec", "video_frame_rate", "video_frame_rate_mode", "video_hdr", "video_hdr_format", "video_height", "video_max_bit_rate", "video_path", "video_profile", "video_width"] | str, flat: bool) -> ValuesListQuery[Mediainfo] | FlatValuesListQuery[Mediainfo]:
         ...
 
     def distinct(self, distinct: bool = True) -> MediainfoQuery:
@@ -2746,7 +2791,7 @@ class MediainfoManager(QueryManager[Mediainfo]):
         """Add FOR SHARE lock to query."""
         ...
 
-    def order_by(self, *fields: Literal["container", "-container", "duration", "-duration", "error", "-error", "id", "-id", "video", "-video", "video_bit_depth", "-video_bit_depth", "video_bit_rate", "-video_bit_rate", "video_codec", "-video_codec", "video_frame_rate", "-video_frame_rate", "video_hdr", "-video_hdr", "video_hdr_format", "-video_hdr_format", "video_height", "-video_height", "video_max_bit_rate", "-video_max_bit_rate", "video_path", "-video_path", "video_profile", "-video_profile", "video_width", "-video_width"] | str) -> MediainfoQuery:
+    def order_by(self, *fields: Literal["container", "-container", "duration", "-duration", "error", "-error", "id", "-id", "video", "-video", "video_bit_depth", "-video_bit_depth", "video_bit_rate", "-video_bit_rate", "video_codec", "-video_codec", "video_frame_rate", "-video_frame_rate", "video_frame_rate_mode", "-video_frame_rate_mode", "video_hdr", "-video_hdr", "video_hdr_format", "-video_hdr_format", "video_height", "-video_height", "video_max_bit_rate", "-video_max_bit_rate", "video_path", "-video_path", "video_profile", "-video_profile", "video_width", "-video_width"] | str) -> MediainfoQuery:
         """Order results by fields ("?" = random order)."""
         ...
 
@@ -2862,6 +2907,17 @@ class MediainfoManager(QueryManager[Mediainfo]):
         video_frame_rate__range: tuple[float, float] | list[float] | None = None,
         video_frame_rate__in: Iterable[float] | None = None,
         video_frame_rate__isnull: bool | None = None,
+        video_frame_rate_mode: str | None = None,
+        video_frame_rate_mode__exact: str | None = None,
+        video_frame_rate_mode__contains: str | None = None,
+        video_frame_rate_mode__icontains: str | None = None,
+        video_frame_rate_mode__startswith: str | None = None,
+        video_frame_rate_mode__istartswith: str | None = None,
+        video_frame_rate_mode__endswith: str | None = None,
+        video_frame_rate_mode__iendswith: str | None = None,
+        video_frame_rate_mode__iexact: str | None = None,
+        video_frame_rate_mode__in: Iterable[str] | None = None,
+        video_frame_rate_mode__isnull: bool | None = None,
         video_hdr: str | None = None,
         video_hdr__exact: str | None = None,
         video_hdr__contains: str | None = None,
@@ -3039,6 +3095,17 @@ class MediainfoManager(QueryManager[Mediainfo]):
         video_frame_rate__range: tuple[float, float] | list[float] | None = None,
         video_frame_rate__in: Iterable[float] | None = None,
         video_frame_rate__isnull: bool | None = None,
+        video_frame_rate_mode: str | None = None,
+        video_frame_rate_mode__exact: str | None = None,
+        video_frame_rate_mode__contains: str | None = None,
+        video_frame_rate_mode__icontains: str | None = None,
+        video_frame_rate_mode__startswith: str | None = None,
+        video_frame_rate_mode__istartswith: str | None = None,
+        video_frame_rate_mode__endswith: str | None = None,
+        video_frame_rate_mode__iendswith: str | None = None,
+        video_frame_rate_mode__iexact: str | None = None,
+        video_frame_rate_mode__in: Iterable[str] | None = None,
+        video_frame_rate_mode__isnull: bool | None = None,
         video_hdr: str | None = None,
         video_hdr__exact: str | None = None,
         video_hdr__contains: str | None = None,
@@ -3217,6 +3284,17 @@ class MediainfoManager(QueryManager[Mediainfo]):
         video_frame_rate__range: tuple[float, float] | list[float] | None = None,
         video_frame_rate__in: Iterable[float] | None = None,
         video_frame_rate__isnull: bool | None = None,
+        video_frame_rate_mode: str | None = None,
+        video_frame_rate_mode__exact: str | None = None,
+        video_frame_rate_mode__contains: str | None = None,
+        video_frame_rate_mode__icontains: str | None = None,
+        video_frame_rate_mode__startswith: str | None = None,
+        video_frame_rate_mode__istartswith: str | None = None,
+        video_frame_rate_mode__endswith: str | None = None,
+        video_frame_rate_mode__iendswith: str | None = None,
+        video_frame_rate_mode__iexact: str | None = None,
+        video_frame_rate_mode__in: Iterable[str] | None = None,
+        video_frame_rate_mode__isnull: bool | None = None,
         video_hdr: str | None = None,
         video_hdr__exact: str | None = None,
         video_hdr__contains: str | None = None,
@@ -3395,6 +3473,17 @@ class MediainfoManager(QueryManager[Mediainfo]):
         video_frame_rate__range: tuple[float, float] | list[float] | None = None,
         video_frame_rate__in: Iterable[float] | None = None,
         video_frame_rate__isnull: bool | None = None,
+        video_frame_rate_mode: str | None = None,
+        video_frame_rate_mode__exact: str | None = None,
+        video_frame_rate_mode__contains: str | None = None,
+        video_frame_rate_mode__icontains: str | None = None,
+        video_frame_rate_mode__startswith: str | None = None,
+        video_frame_rate_mode__istartswith: str | None = None,
+        video_frame_rate_mode__endswith: str | None = None,
+        video_frame_rate_mode__iendswith: str | None = None,
+        video_frame_rate_mode__iexact: str | None = None,
+        video_frame_rate_mode__in: Iterable[str] | None = None,
+        video_frame_rate_mode__isnull: bool | None = None,
         video_hdr: str | None = None,
         video_hdr__exact: str | None = None,
         video_hdr__contains: str | None = None,
@@ -3585,6 +3674,7 @@ class MediainfoManager(QueryManager[Mediainfo]):
         video_bit_rate: int | None = None,
         video_codec: str | None = None,
         video_frame_rate: float | None = None,
+        video_frame_rate_mode: str | None = None,
         video_hdr: str | None = None,
         video_hdr_format: str | None = None,
         video_height: int | None = None,

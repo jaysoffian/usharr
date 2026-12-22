@@ -20,7 +20,15 @@
   <tr><th scope="row">Bit depth</th><td>{{ (mi.video_bit_depth|string + ' bit') if mi and mi.video_bit_depth else '—' }}</td></tr>
   <tr><th scope="row">HDR</th><td>{{ (mi.video_hdr if mi else None)|dash }}{% if mi and mi.video_hdr_format %}<div class="subtle">{{ mi.video_hdr_format }}</div>{% endif %}</td></tr>
   <tr><th scope="row">Color</th><td>{{ color(ar) }}</td></tr>
-  <tr><th scope="row">Frame rate</th><td>{{ (mi.video_frame_rate if mi else None)|dash }}</td></tr>
+  <tr><th scope="row">Frame rate</th><td>
+    {%- if mi and mi.video_frame_rate is not none -%}
+      {{ mi.video_frame_rate }} fps{% if mi.video_frame_rate_mode == "VFR" %} (VFR){% endif %}
+    {%- elif mi and mi.video_frame_rate_mode == "VFR" -%}
+      VFR
+    {%- else -%}
+      —
+    {%- endif -%}
+  </td></tr>
   <tr><th scope="row">Bit rate</th><td>{{ ('%.1f Mbps' % (mi.video_bit_rate / 1000000)) if mi and mi.video_bit_rate else '—' }}{% if mi and mi.video_max_bit_rate %} <span class="subtle">({{ '%.1f' % (mi.video_max_bit_rate / 1000000) }} max)</span>{% endif %}</td></tr>
   <tr><th scope="row">Container</th><td>{{ (mi.container if mi else None)|dash }}</td></tr>
   <tr><th scope="row">Duration</th><td>{{ duration_str }}</td></tr>
