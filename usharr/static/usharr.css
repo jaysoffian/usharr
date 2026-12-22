@@ -231,10 +231,7 @@ code {
   border-right-color: #E6A10B;
   border-bottom-color: #E6A10B;
   border-radius: 50%;
-}
-/* Reduced motion leaves the ring static. */
-@media (prefers-reduced-motion: no-preference) {
-  .brand-icon.active::before { animation: brand-spin 1.2s linear infinite; }
+  animation: brand-spin 1.2s linear infinite;
 }
 @keyframes brand-spin { to { transform: rotate(360deg); } }
 
