@@ -1,11 +1,8 @@
 """Container/codec/track extraction via the mediainfo CLI."""
 
 import asyncio
-import json
-import logging
 import re
 import subprocess
-import tempfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -14,8 +11,6 @@ from pydantic import BaseModel, Field
 
 from usharr import models
 from usharr.langs import norm_lang
-
-logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -347,52 +342,6 @@ def dv_profile_num(video: Video) -> int | None:
     return int(m.group(1)) if m else None
 
 
-DOVI_TOOL_TIMEOUT = 30
-
-
-def dv_el_type(path: Path) -> str | None:
-    """Return profile-7 enhancement layer type ("MEL" or "FEL").
-
-    MediaInfoLib doesn't expose this yet (PR #2447 pending). Extract one
-    frame's RPU with dovi_tool and read `el_type` from `dovi_tool info`.
-    Returns None if dovi_tool is missing or the call fails.
-    """
-    with tempfile.NamedTemporaryFile(prefix="RPU", suffix=".bin") as tmp:
-        try:
-            subprocess.run(
-                ["dovi_tool", "extract-rpu", path, "-l", "1", "-o", tmp.name],
-                check=True,
-                capture_output=True,
-                timeout=DOVI_TOOL_TIMEOUT,
-            )
-            info = subprocess.run(
-                ["dovi_tool", "info", "-i", tmp.name, "-f", "0"],
-                check=True,
-                capture_output=True,
-                text=True,
-                timeout=DOVI_TOOL_TIMEOUT,
-            )
-        except (
-            FileNotFoundError,
-            subprocess.CalledProcessError,
-            subprocess.TimeoutExpired,
-        ) as e:
-            logger.debug("dovi_tool failed for %s: %s", path, e)
-            return None
-        # `info` prints a "Parsing RPU file..." preamble before the JSON.
-        brace = info.stdout.find("{")
-        if brace < 0:
-            logger.warning("dovi_tool info: no JSON in output for %s", path)
-            return None
-        try:
-            data = json.loads(info.stdout[brace:])
-        except json.JSONDecodeError as e:
-            logger.warning("dovi_tool info: JSON parse failed for %s: %s", path, e)
-            return None
-        el = data.get("el_type")
-        return el if el in ("MEL", "FEL") else None
-
-
 def detect_hdr(video: Video) -> str | None:
     hdr_fmt = (video.hdr_format or video.hdr_format_commercial or "").lower()
     xfer = (video.transfer_characteristics or "").lower()
@@ -498,22 +447,11 @@ def parse_sync(path: Path) -> MediaInfoResult:
                     hdr=detect_hdr(t),
                     # Verbose HDR string surfaced on detail page. For Dolby
                     # Vision BD remuxes this includes the profile code
-                    # (dvhe.07.06) and layer structure (BL+EL+RPU).
+                    # (dvhe.07.06) and layer structure (e.g. BL+FEL+RPU).
                     hdr_format=build_hdr_format(t),
                     frame_rate=t.frame_rate,
                     max_bit_rate=t.bit_rate_maximum,
                 )
-                if (
-                    dv_profile_num(t) == 7
-                    and video.hdr_format
-                    and "BL+EL+RPU" in video.hdr_format
-                ):
-                    el = dv_el_type(path)
-                    if el:
-                        video.hdr_format = video.hdr_format.replace(
-                            "BL+EL+RPU",
-                            f"BL+{el}+RPU",
-                        )
             case "Audio":
                 t = Audio.model_validate(track)
                 commercial = t.format_commercial or t.format_commercial_if_any
