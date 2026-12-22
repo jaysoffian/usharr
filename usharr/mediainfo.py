@@ -160,6 +160,7 @@ class Audio(BaseModel):
         default=None, alias="Format_Commercial_IfAny"
     )
     channels: int | None = Field(default=None, alias="Channels")
+    channel_layout: str | None = Field(default=None, alias="ChannelLayout")
     language: str | None = Field(default=None, alias="Language")
     title: str | None = Field(default=None, alias="Title")
     default: bool = Field(default=False, alias="Default")
@@ -389,9 +390,22 @@ CHANNEL_LAYOUT = {
 }
 
 
-def layout(channels: int | None) -> str | None:
+SPEAKERS_7_1_4 = frozenset(
+    ["C", "L", "R", "LFE", "Lb", "Rb", "Lss", "Rss", "Tfl", "Tfr", "Tbl", "Tbr"]
+)
+
+
+def layout(channels: int | None, channel_layout: str | None = None) -> str | None:
     if channels is None:
         return None
+    # MediaInfo 26.12 includes supplemental DTS:X speakers in the count.
+    # Twelve channels alone cannot distinguish 7.1.4 from 9.1.2.
+    if (
+        channels == 12
+        and channel_layout
+        and set(channel_layout.split()) == SPEAKERS_7_1_4
+    ):
+        return "7.1.4"
     return CHANNEL_LAYOUT.get(channels, f"{channels}ch")
 
 
@@ -460,7 +474,7 @@ def parse_sync(path: Path) -> MediaInfoResult:
                         idx=len(audio),
                         codec=norm_audio_codec(t.format, t.format_profile, commercial),
                         channels=t.channels or 0,
-                        layout=layout(t.channels),
+                        layout=layout(t.channels, t.channel_layout),
                         language=norm_lang(t.language),
                         title=t.title,
                         is_default=t.default,
