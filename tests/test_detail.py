@@ -1,6 +1,7 @@
 """Detail and MediaInfo pages: extras and their features."""
 
 import asyncio
+import re
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from unittest.mock import AsyncMock
@@ -60,6 +61,33 @@ def with_files[T](
         return asyncio.run(run())
     finally:
         web.libraries.cache_clear()
+
+
+def test_application_menu(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    client = TestClient(web.app)
+
+    async def body() -> tuple[str, str]:
+        library = await asyncio.to_thread(client.get, "/library/movies")
+        detail = await asyncio.to_thread(
+            client.get, "/item", params={"path": BRAVO_CUT}
+        )
+        assert library.status_code == detail.status_code == 200
+        return library.text, detail.text
+
+    library, detail = with_files(tmp_path, monkeypatch, body)
+    for page in (library, detail):
+        menu = page.split('<ul class="menu-items" hidden>', 1)[1].split("</ul>", 1)[0]
+        groups = menu.split('class="menu-sep"')
+        assert [re.findall(r">([^<]+)</button>", group) for group in groups] == [
+            ["Scan Library", "Refresh Library", "Analyze Library…"],
+            ["Refresh Item", "Analyze Item"],
+            ["Status…"],
+        ]
+        assert '<button id="status-item" disabled>Status…</button>' in menu
+    for action in ("Refresh", "Analyze"):
+        assert f"<button disabled>{action} Item</button>" in library
+        url = f"/api/task/{action.lower()}{quote(BRAVO_CUT)}"
+        assert f'<button data-trigger="{url}">{action} Item</button>' in detail
 
 
 def test_feature_of_an_extra(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):

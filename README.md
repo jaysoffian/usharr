@@ -39,7 +39,9 @@ Press `?`, or click the question mark in the top bar, to list the keyboard short
 -  **Refresh Library**: Re-run `mediainfo` on every file.
 -  **Analyze Library…**: Re-run `mediainfo` and aspect-ration detecion on every file.
 
-On a detail page the menu starts with **Refresh Item** and **Analyze Item**, which do the same for that page's file alone.
+**Refresh Item** and **Analyze Item** follow the library commands. They're enabled only on detail pages and apply to that file alone.
+
+**Status…** is last and becomes available while Usharr is processing files.
 
 ### Library pages
 

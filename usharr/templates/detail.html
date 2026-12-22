@@ -135,11 +135,6 @@
   {% set icon %}<svg aria-hidden="true" viewBox="0 0 {{ 10 + 6 * chevrons }} 24" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{% for i in range(chevrons) %}<path d="{{ 'M%d 6l6 6-6 6' % (5 + 6 * i) if forward else 'M%d 6l-6 6 6 6' % (11 + 6 * i) }}"/>{% endfor %}</svg>{% endset %}
   {% if path %}<a class="nav-step" href="/item?path={{ path|urlencode }}" title="{{ label }}" aria-label="{{ label }}">{{ icon }}</a>{% else %}<span class="nav-step disabled" title="{{ label }}" aria-label="{{ label }}" aria-disabled="true">{{ icon }}</span>{% endif %}
 {%- endmacro %}
-{% block item_actions %}
-      <li><button data-trigger="/api/task/refresh{{ mf.path|pathencode }}">Refresh Item</button></li>
-      <li><button data-trigger="/api/task/analyze{{ mf.path|pathencode }}">Analyze Item</button></li>
-      <li class="menu-sep" aria-hidden="true"></li>
-{% endblock %}
 {% block shortcuts %}
     {% if is_episode %}
     <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd></th><td>Previous / next episode</td></tr>

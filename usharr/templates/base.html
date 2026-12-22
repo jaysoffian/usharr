@@ -24,10 +24,12 @@
   <div class="menu menu-left">
     <button class="brand menu-btn" aria-expanded="false" aria-label="Library actions"><span class="brand-icon" aria-hidden="true"></span></button>
     <ul class="menu-items" hidden>
-      {% block item_actions %}{% endblock %}
       <li><button data-trigger="/api/task/scan">Scan Library</button></li>
       <li><button data-trigger="/api/task/refresh">Refresh Library</button></li>
       <li><button data-trigger="/api/task/analyze" data-confirm-title="Analyzing the library will take considerable time." data-confirm="Aspect ratio detection takes approximately one minute per library item.">Analyze Library…</button></li>
+      <li class="menu-sep" aria-hidden="true"></li>
+      <li><button {% if mf is defined %}data-trigger="/api/task/refresh{{ mf.path|pathencode }}"{% else %}disabled{% endif %}>Refresh Item</button></li>
+      <li><button {% if mf is defined %}data-trigger="/api/task/analyze{{ mf.path|pathencode }}"{% else %}disabled{% endif %}>Analyze Item</button></li>
       <li class="menu-sep" aria-hidden="true"></li>
       <li><button id="status-item" disabled>Status…</button></li>
     </ul>
