@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import AliasPath, BaseModel, Field
 
 from usharr import models
 from usharr.langs import norm_lang
@@ -44,6 +44,7 @@ class AudioTrack:
     sample_rate: int | None = None
     bit_depth: int | None = None
     compression_mode: str | None = None
+    dynamic_objects: int | None = None
 
 
 @dataclass
@@ -161,6 +162,9 @@ class Audio(BaseModel):
     )
     channels: int | None = Field(default=None, alias="Channels")
     channel_layout: str | None = Field(default=None, alias="ChannelLayout")
+    dynamic_objects: int | None = Field(
+        default=None, validation_alias=AliasPath("extra", "NumberOfDynamicObjects")
+    )
     language: str | None = Field(default=None, alias="Language")
     title: str | None = Field(default=None, alias="Title")
     default: bool = Field(default=False, alias="Default")
@@ -486,6 +490,7 @@ def parse_sync(path: Path) -> MediaInfoResult:
                         sample_rate=t.sampling_rate,
                         bit_depth=t.bit_depth,
                         compression_mode=t.compression_mode,
+                        dynamic_objects=t.dynamic_objects,
                     ),
                 )
             case "Text":

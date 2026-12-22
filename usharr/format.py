@@ -221,7 +221,10 @@ def format_audio_details(t: models.AudioTrack) -> str:
     """
     parts: list[str] = []
     if t.codec:
-        parts.append(t.codec)
+        codec = t.codec
+        if "Atmos" in codec and t.dynamic_objects is not None:
+            codec += f" ({t.dynamic_objects})"
+        parts.append(codec)
     if t.layout:
         parts.append(t.layout)
     if t.sample_rate:

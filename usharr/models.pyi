@@ -4905,6 +4905,7 @@ class AudioTrack(Model):
     sample_rate: int | None = ...
     bit_depth: int | None = ...
     compression_mode: str | None = ...
+    dynamic_objects: int | None = ...
     video_path: str | None = ...
     objects: ClassVar[AudioTrackManager]  # pyright: ignore[reportIncompatibleVariableOverride]
 
@@ -4991,6 +4992,16 @@ class AudioTrackQuery(Query[AudioTrack]):
         compression_mode__iexact: str | None = None,
         compression_mode__in: Iterable[str] | None = None,
         compression_mode__isnull: bool | None = None,
+        dynamic_objects: int | None = None,
+        dynamic_objects__exact: int | None = None,
+        dynamic_objects__gt: int | None = None,
+        dynamic_objects__gte: int | None = None,
+        dynamic_objects__lt: int | None = None,
+        dynamic_objects__lte: int | None = None,
+        dynamic_objects__between: tuple[int, int] | list[int] | None = None,
+        dynamic_objects__range: tuple[int, int] | list[int] | None = None,
+        dynamic_objects__in: Iterable[int] | None = None,
+        dynamic_objects__isnull: bool | None = None,
         format: str | None = None,
         format__exact: str | None = None,
         format__contains: str | None = None,
@@ -5176,6 +5187,16 @@ class AudioTrackQuery(Query[AudioTrack]):
         compression_mode__iexact: str | None = None,
         compression_mode__in: Iterable[str] | None = None,
         compression_mode__isnull: bool | None = None,
+        dynamic_objects: int | None = None,
+        dynamic_objects__exact: int | None = None,
+        dynamic_objects__gt: int | None = None,
+        dynamic_objects__gte: int | None = None,
+        dynamic_objects__lt: int | None = None,
+        dynamic_objects__lte: int | None = None,
+        dynamic_objects__between: tuple[int, int] | list[int] | None = None,
+        dynamic_objects__range: tuple[int, int] | list[int] | None = None,
+        dynamic_objects__in: Iterable[int] | None = None,
+        dynamic_objects__isnull: bool | None = None,
         format: str | None = None,
         format__exact: str | None = None,
         format__contains: str | None = None,
@@ -5284,7 +5305,7 @@ class AudioTrackQuery(Query[AudioTrack]):
         """Exclude objects matching field lookups."""
         ...
 
-    def order_by(self, *fields: Literal["bit_depth", "-bit_depth", "bit_rate", "-bit_rate", "bit_rate_mode", "-bit_rate_mode", "channels", "-channels", "codec", "-codec", "commercial_name", "-commercial_name", "compression_mode", "-compression_mode", "format", "-format", "id", "-id", "idx", "-idx", "is_default", "-is_default", "is_forced", "-is_forced", "language", "-language", "layout", "-layout", "sample_rate", "-sample_rate", "title", "-title", "video", "-video", "video_path", "-video_path"] | str) -> AudioTrackQuery:
+    def order_by(self, *fields: Literal["bit_depth", "-bit_depth", "bit_rate", "-bit_rate", "bit_rate_mode", "-bit_rate_mode", "channels", "-channels", "codec", "-codec", "commercial_name", "-commercial_name", "compression_mode", "-compression_mode", "dynamic_objects", "-dynamic_objects", "format", "-format", "id", "-id", "idx", "-idx", "is_default", "-is_default", "is_forced", "-is_forced", "language", "-language", "layout", "-layout", "sample_rate", "-sample_rate", "title", "-title", "video", "-video", "video_path", "-video_path"] | str) -> AudioTrackQuery:
         """Order results by fields ("?" = random order)."""
         ...
 
@@ -5300,7 +5321,7 @@ class AudioTrackQuery(Query[AudioTrack]):
         """Return distinct results."""
         ...
 
-    def select(self, *fields: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str) -> AudioTrackQuery:
+    def select(self, *fields: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "dynamic_objects", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str) -> AudioTrackQuery:
         """Select specific fields."""
         ...
 
@@ -5324,7 +5345,7 @@ class AudioTrackQuery(Query[AudioTrack]):
         """Add computed fields using aggregate functions."""
         ...
 
-    def group_by(self, *fields: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str) -> AudioTrackQuery:
+    def group_by(self, *fields: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "dynamic_objects", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str) -> AudioTrackQuery:
         """Add GROUP BY clause."""
         ...
 
@@ -5332,20 +5353,20 @@ class AudioTrackQuery(Query[AudioTrack]):
         """Add HAVING clause for filtering grouped results."""
         ...
 
-    def values(self, *fields: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str) -> ValuesQuery[AudioTrack]:
+    def values(self, *fields: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "dynamic_objects", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str) -> ValuesQuery[AudioTrack]:
         """Return dicts instead of models."""
         ...
 
     @overload
-    def values_list(self, field: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str, /, *, flat: Literal[True]) -> FlatValuesListQuery[AudioTrack]:
+    def values_list(self, field: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "dynamic_objects", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str, /, *, flat: Literal[True]) -> FlatValuesListQuery[AudioTrack]:
         ...
 
     @overload
-    def values_list(self, *fields: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str, flat: Literal[False] = ...) -> ValuesListQuery[AudioTrack]:
+    def values_list(self, *fields: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "dynamic_objects", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str, flat: Literal[False] = ...) -> ValuesListQuery[AudioTrack]:
         ...
 
     @overload
-    def values_list(self, *fields: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str, flat: bool) -> ValuesListQuery[AudioTrack] | FlatValuesListQuery[AudioTrack]:
+    def values_list(self, *fields: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "dynamic_objects", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str, flat: bool) -> ValuesListQuery[AudioTrack] | FlatValuesListQuery[AudioTrack]:
         ...
 
     # Terminal methods (async, execute query)
@@ -5581,6 +5602,16 @@ class AudioTrackManager(QueryManager[AudioTrack]):
         compression_mode__iexact: str | None = None,
         compression_mode__in: Iterable[str] | None = None,
         compression_mode__isnull: bool | None = None,
+        dynamic_objects: int | None = None,
+        dynamic_objects__exact: int | None = None,
+        dynamic_objects__gt: int | None = None,
+        dynamic_objects__gte: int | None = None,
+        dynamic_objects__lt: int | None = None,
+        dynamic_objects__lte: int | None = None,
+        dynamic_objects__between: tuple[int, int] | list[int] | None = None,
+        dynamic_objects__range: tuple[int, int] | list[int] | None = None,
+        dynamic_objects__in: Iterable[int] | None = None,
+        dynamic_objects__isnull: bool | None = None,
         format: str | None = None,
         format__exact: str | None = None,
         format__contains: str | None = None,
@@ -5766,6 +5797,16 @@ class AudioTrackManager(QueryManager[AudioTrack]):
         compression_mode__iexact: str | None = None,
         compression_mode__in: Iterable[str] | None = None,
         compression_mode__isnull: bool | None = None,
+        dynamic_objects: int | None = None,
+        dynamic_objects__exact: int | None = None,
+        dynamic_objects__gt: int | None = None,
+        dynamic_objects__gte: int | None = None,
+        dynamic_objects__lt: int | None = None,
+        dynamic_objects__lte: int | None = None,
+        dynamic_objects__between: tuple[int, int] | list[int] | None = None,
+        dynamic_objects__range: tuple[int, int] | list[int] | None = None,
+        dynamic_objects__in: Iterable[int] | None = None,
+        dynamic_objects__isnull: bool | None = None,
         format: str | None = None,
         format__exact: str | None = None,
         format__contains: str | None = None,
@@ -5874,20 +5915,20 @@ class AudioTrackManager(QueryManager[AudioTrack]):
         """Exclude objects matching field lookups."""
         ...
 
-    def values(self, *fields: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str) -> ValuesQuery[AudioTrack]:
+    def values(self, *fields: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "dynamic_objects", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str) -> ValuesQuery[AudioTrack]:
         """Return dicts instead of models."""
         ...
 
     @overload
-    def values_list(self, field: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str, /, *, flat: Literal[True]) -> FlatValuesListQuery[AudioTrack]:
+    def values_list(self, field: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "dynamic_objects", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str, /, *, flat: Literal[True]) -> FlatValuesListQuery[AudioTrack]:
         ...
 
     @overload
-    def values_list(self, *fields: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str, flat: Literal[False] = ...) -> ValuesListQuery[AudioTrack]:
+    def values_list(self, *fields: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "dynamic_objects", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str, flat: Literal[False] = ...) -> ValuesListQuery[AudioTrack]:
         ...
 
     @overload
-    def values_list(self, *fields: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str, flat: bool) -> ValuesListQuery[AudioTrack] | FlatValuesListQuery[AudioTrack]:
+    def values_list(self, *fields: Literal["bit_depth", "bit_rate", "bit_rate_mode", "channels", "codec", "commercial_name", "compression_mode", "dynamic_objects", "format", "id", "idx", "is_default", "is_forced", "language", "layout", "sample_rate", "title", "video", "video_path"] | str, flat: bool) -> ValuesListQuery[AudioTrack] | FlatValuesListQuery[AudioTrack]:
         ...
 
     def distinct(self, distinct: bool = True) -> AudioTrackQuery:
@@ -5910,7 +5951,7 @@ class AudioTrackManager(QueryManager[AudioTrack]):
         """Add FOR SHARE lock to query."""
         ...
 
-    def order_by(self, *fields: Literal["bit_depth", "-bit_depth", "bit_rate", "-bit_rate", "bit_rate_mode", "-bit_rate_mode", "channels", "-channels", "codec", "-codec", "commercial_name", "-commercial_name", "compression_mode", "-compression_mode", "format", "-format", "id", "-id", "idx", "-idx", "is_default", "-is_default", "is_forced", "-is_forced", "language", "-language", "layout", "-layout", "sample_rate", "-sample_rate", "title", "-title", "video", "-video", "video_path", "-video_path"] | str) -> AudioTrackQuery:
+    def order_by(self, *fields: Literal["bit_depth", "-bit_depth", "bit_rate", "-bit_rate", "bit_rate_mode", "-bit_rate_mode", "channels", "-channels", "codec", "-codec", "commercial_name", "-commercial_name", "compression_mode", "-compression_mode", "dynamic_objects", "-dynamic_objects", "format", "-format", "id", "-id", "idx", "-idx", "is_default", "-is_default", "is_forced", "-is_forced", "language", "-language", "layout", "-layout", "sample_rate", "-sample_rate", "title", "-title", "video", "-video", "video_path", "-video_path"] | str) -> AudioTrackQuery:
         """Order results by fields ("?" = random order)."""
         ...
 
@@ -6007,6 +6048,16 @@ class AudioTrackManager(QueryManager[AudioTrack]):
         compression_mode__iexact: str | None = None,
         compression_mode__in: Iterable[str] | None = None,
         compression_mode__isnull: bool | None = None,
+        dynamic_objects: int | None = None,
+        dynamic_objects__exact: int | None = None,
+        dynamic_objects__gt: int | None = None,
+        dynamic_objects__gte: int | None = None,
+        dynamic_objects__lt: int | None = None,
+        dynamic_objects__lte: int | None = None,
+        dynamic_objects__between: tuple[int, int] | list[int] | None = None,
+        dynamic_objects__range: tuple[int, int] | list[int] | None = None,
+        dynamic_objects__in: Iterable[int] | None = None,
+        dynamic_objects__isnull: bool | None = None,
         format: str | None = None,
         format__exact: str | None = None,
         format__contains: str | None = None,
@@ -6194,6 +6245,16 @@ class AudioTrackManager(QueryManager[AudioTrack]):
         compression_mode__iexact: str | None = None,
         compression_mode__in: Iterable[str] | None = None,
         compression_mode__isnull: bool | None = None,
+        dynamic_objects: int | None = None,
+        dynamic_objects__exact: int | None = None,
+        dynamic_objects__gt: int | None = None,
+        dynamic_objects__gte: int | None = None,
+        dynamic_objects__lt: int | None = None,
+        dynamic_objects__lte: int | None = None,
+        dynamic_objects__between: tuple[int, int] | list[int] | None = None,
+        dynamic_objects__range: tuple[int, int] | list[int] | None = None,
+        dynamic_objects__in: Iterable[int] | None = None,
+        dynamic_objects__isnull: bool | None = None,
         format: str | None = None,
         format__exact: str | None = None,
         format__contains: str | None = None,
@@ -6382,6 +6443,16 @@ class AudioTrackManager(QueryManager[AudioTrack]):
         compression_mode__iexact: str | None = None,
         compression_mode__in: Iterable[str] | None = None,
         compression_mode__isnull: bool | None = None,
+        dynamic_objects: int | None = None,
+        dynamic_objects__exact: int | None = None,
+        dynamic_objects__gt: int | None = None,
+        dynamic_objects__gte: int | None = None,
+        dynamic_objects__lt: int | None = None,
+        dynamic_objects__lte: int | None = None,
+        dynamic_objects__between: tuple[int, int] | list[int] | None = None,
+        dynamic_objects__range: tuple[int, int] | list[int] | None = None,
+        dynamic_objects__in: Iterable[int] | None = None,
+        dynamic_objects__isnull: bool | None = None,
         format: str | None = None,
         format__exact: str | None = None,
         format__contains: str | None = None,
@@ -6570,6 +6641,16 @@ class AudioTrackManager(QueryManager[AudioTrack]):
         compression_mode__iexact: str | None = None,
         compression_mode__in: Iterable[str] | None = None,
         compression_mode__isnull: bool | None = None,
+        dynamic_objects: int | None = None,
+        dynamic_objects__exact: int | None = None,
+        dynamic_objects__gt: int | None = None,
+        dynamic_objects__gte: int | None = None,
+        dynamic_objects__lt: int | None = None,
+        dynamic_objects__lte: int | None = None,
+        dynamic_objects__between: tuple[int, int] | list[int] | None = None,
+        dynamic_objects__range: tuple[int, int] | list[int] | None = None,
+        dynamic_objects__in: Iterable[int] | None = None,
+        dynamic_objects__isnull: bool | None = None,
         format: str | None = None,
         format__exact: str | None = None,
         format__contains: str | None = None,
@@ -6787,6 +6868,7 @@ class AudioTrackManager(QueryManager[AudioTrack]):
         codec: str | None = None,
         commercial_name: str | None = None,
         compression_mode: str | None = None,
+        dynamic_objects: int | None = None,
         format: str | None = None,
         id: int | None = None,
         idx: int | None = None,

@@ -68,6 +68,8 @@ Below the band are the filename and size, the file's [source](#source), and sect
 - Subtitles: subtitle #, format, language, title, default, forced, SDH, filename extension.
 - Aspect ratio: AR and runtime percentage.
 
+In the audio details, the number in parentheses after Atmos is the dynamic object count reported by MediaInfo. For example, `EAC3 Atmos (15) / 5.1` describes 15 objects in the Atmos presentation and a 5.1 mix for playback without Atmos.
+
 #### Extras
 
 A file with extras ends with an Extras table: one row per extra with its title, path relative to the file's folder, size, duration, resolution and primary audio track. The title links to the extra's own detail page.

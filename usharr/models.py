@@ -134,6 +134,7 @@ class AudioTrack(Model):
     sample_rate: int | None = None
     bit_depth: int | None = None
     compression_mode: str | None = Field(default=None, db_type="TEXT")
+    dynamic_objects: int | None = None
 
     class Meta:
         is_table = True
